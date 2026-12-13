@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import '../art.dart';
+import '../main.dart';
+import '../store.dart';
+import '../ui.dart';
+import 'body.dart';
+import 'library.dart';
+import 'profile.dart';
+import 'routines.dart';
+
+void push(BuildContext c, Widget w) => Navigator.push(c, MaterialPageRoute(builder: (_) => w));
+
+class XpBar extends StatelessWidget {
+  final bool badge;
+  const XpBar({super.key, this.badge = true});
+  @override
+  Widget build(BuildContext context) {
+    final (lvl, x, need) = app.level;
+    final ri = ranks.indexOf(app.rank);
+    return Row(children: [
+      if (badge) ...[RankBadge(ri, size: 58), const SizedBox(width: 14)],
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            GradText('LVL $lvl', bebas(28), colors: rankColors[ri]),
+            const SizedBox(width: 8),
+            Text(app.rank.name.toUpperCase(), style: bebas(20, muted)),
+            const Spacer(),
+            Text('$x / $need XP', style: small),
+          ]),
+          const SizedBox(height: 8),
+          bar(x / need, colors: cl, h: 10),
+        ]),
+      ),
+    ]);
+  }
+}
+
+class HomeTab extends StatelessWidget {
+  const HomeTab({super.key});
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: app,
+        builder: (context, _) {
+          final next = app.nextRoutine, tips = app.coachTips(), heatMap = app.weekHeat, sets = app.muscleSets(weekStart(DateTime.now()));
+          final h = DateTime.now().hour;
+          var i = 0;
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 120), children: [
+            SpringIn(i++, Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(h < 12 ? 'GOOD MORNING' : h < 18 ? 'GOOD AFTERNOON' : 'GOOD EVENING', style: small.copyWith(letterSpacing: 2)),
+                  GradText(app.name.toUpperCase(), bebas(44)),
+                ]),
+              ),
+              Glass(
+                glow: orange,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                child: Row(children: [
+                  Flame(size: 34, lit: app.streak > 0),
+                  const SizedBox(width: 6),
+                  Column(children: [Roll(app.streak.toDouble(), bebas(30)), Text('DAY STREAK', style: small.copyWith(fontSize: 9))]),
+                ]),
+              ),
+            ])),
+            SpringIn(i++, Glass(onTap: () => push(context, const ProfileScreen()), child: const XpBar())),
+            SpringIn(i++, Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: Glass(
+                  glow: cyan,
+                  child: Column(children: [
+                    Text('THIS WEEK', style: bebas(18, muted)),
+                    const SizedBox(height: 10),
+                    Ring(app.thisWeek / app.weeklyGoal,
+                        size: 116,
+                        colors: cl,
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [Roll(app.thisWeek.toDouble(), bebas(42)), Text('OF ${app.weeklyGoal}', style: small)])),
+                  ]),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Glass(
+                  glow: pink,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('NEXT UP', style: bebas(18, muted)),
+                    const SizedBox(height: 6),
+                    Text((next?.name ?? 'Freestyle').toUpperCase(), style: bebas(26), maxLines: 2),
+                    const SizedBox(height: 4),
+                    Text(next == null ? 'Build your own session' : '${next.ex.length} exercises · ~${next.ex.fold(0, (a, e) => a + e.sets) * 3} min', style: small),
+                    const SizedBox(height: 14),
+                    NeonButton(app.active == null ? 'START' : 'RESUME', icon: Icons.play_arrow_rounded, expand: true, onTap: () {
+                      if (app.active == null) next == null ? app.startWorkout() : app.startWorkout(next);
+                      openWorkout(context);
+                    }),
+                  ]),
+                ),
+              ),
+            ])),
+            for (final t in tips.take(2))
+              SpringIn(i++, Glass(
+                glow: gold,
+                border: const [gold, orange, Colors.white10],
+                child: Row(children: [const Icon(Icons.psychology_alt_rounded, color: gold, size: 30), const SizedBox(width: 12), Expanded(child: Text(t))]),
+              )),
+            SpringIn(i++, Glass(
+              child: Column(children: [
+                title('Muscle heat · this week'),
+                BodyMap(heat: heatMap, height: 320, info: (m) => '${app.num(sets[m]!)} SETS'),
+                const SizedBox(height: 8),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text('COLD ', style: small),
+                  Container(width: 140, height: 6, decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), gradient: LinearGradient(colors: [for (var t = 0.0; t <= 1; t += .2) heat(t)]))),
+                  Text(' ON FIRE', style: small),
+                ]),
+              ]),
+            )),
+            SpringIn(i++, GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              childAspectRatio: 2,
+              crossAxisSpacing: 12,
+              children: [
+                for (final (ic, l, c, w) in [
+                  (Icons.list_alt_rounded, 'ROUTINES', pink, const RoutinesScreen() as Widget),
+                  (Icons.menu_book_rounded, 'EXERCISES', cyan, const LibraryScreen()),
+                  (Icons.monitor_weight_rounded, 'BODY & PHOTOS', lime, const BodyScreen()),
+                  (Icons.auto_awesome_rounded, 'PLAN GENERATOR', purple, const PlanGenerator()),
+                ])
+                  Glass(
+                    glow: c,
+                    padding: const EdgeInsets.all(12),
+                    onTap: () => push(context, w),
+                    child: Row(children: [Icon(ic, color: c, size: 28), const SizedBox(width: 10), Expanded(child: Text(l, style: bebas(19)))]),
+                  ),
+              ],
+            )),
+            SpringIn(i++, Glass(glow: lime, child: Column(children: [title('Training days', colors: cl), CalendarHeat(app.calendar)]))),
+          ]);
+        },
+      );
+}
