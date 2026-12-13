@@ -45,8 +45,6 @@ void main() {
     }
     expect(app.routines.length, 4);
     expect(app.suggestion('barbell-bench-press'), isNotNull);
-    print('exercises=${builtinExercises.length} workouts=${app.workouts.length} level=${app.level} streak=${app.streak} tips=${app.coachTips()}');
-    print(app.csv().split('\n').take(3).join('\n'));
   });
 
   testWidgets('shell tabs', (t) async {

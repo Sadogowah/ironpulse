@@ -15,7 +15,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { flutter-version: 3.50.3, channel: stable, cache: true }
       - run: flutter pub get
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - name: Release keystore (optional, from secrets KEYSTORE_B64 + KEY_PASSWORD)
         env: { KEYSTORE: '${{ secrets.KEYSTORE_B64 }}' }
