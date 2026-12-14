@@ -220,13 +220,17 @@ class ExerciseDetail extends StatelessWidget {
                   title(tr('Target muscles')),
                   BodyMap(primary: e.primary.toSet(), secondary: e.secondary.toSet(), height: 280),
                   const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    children: [
-                      for (final m in e.primary) Chip(label: Text(m.label), backgroundColor: pink.withValues(alpha: .3)),
-                      for (final m in e.secondary) Chip(label: Text(m.label), backgroundColor: cyan.withValues(alpha: .2)),
-                    ],
-                  ),
+                  for (final (l, ms, c) in [(tr('MAIN'), e.primary, pink), (tr('ALSO WORKS'), e.secondary, cyan)])
+                    if (ms.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          SizedBox(width: 96, child: Padding(padding: const EdgeInsets.only(top: 8), child: Text(l, style: bebas(16, c)))),
+                          Expanded(
+                            child: Wrap(spacing: 6, runSpacing: 6, children: [for (final m in ms) Chip(label: Text(m.label), backgroundColor: c.withValues(alpha: .25), visualDensity: VisualDensity.compact)]),
+                          ),
+                        ]),
+                      ),
                 ],
               ),
             ),

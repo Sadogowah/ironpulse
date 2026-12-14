@@ -339,7 +339,7 @@ class _ExCard extends StatelessWidget {
                   children: [
                     if (inSS) Text(tr('SUPERSET'), style: bebas(13, purple)),
                     Text(x.name.toUpperCase(), style: bebas(22, cyan)),
-                    Text([...x.primary, ...x.secondary].map((m) => m.label).join(' · '), style: small.copyWith(fontSize: 11)),
+                    Text([...x.primary, ...x.secondary].map((m) => m.label).join(' · '), style: small.copyWith(fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ],
                 ),
               ),

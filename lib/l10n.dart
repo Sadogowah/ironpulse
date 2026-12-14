@@ -416,6 +416,8 @@ We found this exercise in the library:|Znaleźliśmy to ćwiczenie w bibliotece:
 USE THIS ONE|UŻYJ TEGO|DIESE NEHMEN|USAR ESTE
 Add "{0}" as custom|Dodaj „{0}” jako własne|„{0}“ als eigene hinzufügen|Añadir «{0}» como propio
 Target muscles|Mięśnie docelowe|Zielmuskeln|Músculos objetivo
+MAIN|GŁÓWNE|HAUPT|PRINCIPAL
+ALSO WORKS|POMOCNICZE|AUCH|TAMBIÉN
 Form tips|Wskazówki techniczne|Technik-Tipps|Consejos de técnica
 Control the lowering phase (2–3 s).|Kontroluj fazę opuszczania (2–3 s).|Kontrolliere die Absenkphase (2–3 s).|Controla la fase de bajada (2–3 s).
 Stop 1–2 reps before form breaks down.|Kończ 1–2 powtórzenia przed załamaniem techniki.|Hör 1–2 Wdh. vor dem Technikverlust auf.|Para 1–2 reps antes de perder la técnica.
@@ -563,7 +565,7 @@ Reset all data|Usuń wszystkie dane|Alle Daten löschen|Borrar todos los datos
 Delete all workouts, routines, measurements and photos?|Usunąć wszystkie treningi, plany, pomiary i zdjęcia?|Alle Trainings, Routinen, Maße und Fotos löschen?|¿Borrar todos los entrenos, rutinas, medidas y fotos?
 Cancel|Anuluj|Abbrechen|Cancelar
 Yes|Tak|Ja|Sí
-IRONPULSE v1.3.2 · data stays on your device|IRONPULSE v1.3.2 · dane zostają na telefonie|IRONPULSE v1.3.2 · Daten bleiben auf dem Gerät|IRONPULSE v1.3.2 · los datos se quedan en tu móvil
+IRONPULSE v1.3.3 · data stays on your device|IRONPULSE v1.3.3 · dane zostają na telefonie|IRONPULSE v1.3.3 · Daten bleiben auf dem Gerät|IRONPULSE v1.3.3 · los datos se quedan en tu móvil
 No workouts yet|Brak treningów|Noch keine Trainings|Aún no hay entrenos
 Delete workout?|Usunąć trening?|Training löschen?|¿Borrar entrenamiento?
 Delete|Usuń|Löschen|Borrar

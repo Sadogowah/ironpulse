@@ -225,7 +225,7 @@ class SettingsScreen extends StatelessWidget {
               ],
               const [pink, orange],
             ),
-            Center(child: Text(tr('IRONPULSE v1.3.2 · data stays on your device'), style: small)),
+            Center(child: Text(tr('IRONPULSE v1.3.3 · data stays on your device'), style: small)),
           ],
         ),
       );
