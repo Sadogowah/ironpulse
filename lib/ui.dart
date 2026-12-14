@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'l10n.dart';
 
 const bg = Color(0xFF0A0A0F), panel = Color(0xFF14141F), purple = Color(0xFFA855F7), pink = Color(0xFFFF2D95), cyan = Color(0xFF00E5FF), lime = Color(0xFFB6FF3B);
 const gold = Color(0xFFFFD60A), orange = Color(0xFFFF7A00), muted = Color(0x99FFFFFF), faint = Color(0x1FFFFFFF);
@@ -500,7 +501,7 @@ Widget areaChart(List<double> ys, {List<String>? labels, List<Color> colors = cl
   if (ys.length < 2)
     return SizedBox(
       height: 60,
-      child: Center(child: Text('Log more sessions to see a chart', style: small)),
+      child: Center(child: Text(tr('Log more sessions to see a chart'), style: small)),
     );
   final lo = ys.reduce(min), hi = ys.reduce(max), pad = max((hi - lo) * .2, 1.0);
   return SizedBox(

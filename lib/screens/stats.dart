@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../art.dart';
 import '../models.dart';
+import '../l10n.dart';
 import '../store.dart';
 import '../ui.dart';
 import 'body.dart';
@@ -18,21 +19,21 @@ class StatsTab extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
           child: Row(
             children: [
-              GradText('PROGRESS', bebas(40)),
+              GradText(tr('PROGRESS'), bebas(40)),
               const Spacer(),
               TextButton.icon(
                 onPressed: () => push(context, const BodyScreen()),
                 icon: const Icon(Icons.monitor_weight_rounded, color: lime),
-                label: Text('BODY', style: bebas(18, lime)),
+                label: Text(tr('BODY'), style: bebas(18, lime)),
               ),
             ],
           ),
         ),
-        const TabBar(
+        TabBar(
           tabs: [
-            Tab(text: 'OVERVIEW'),
-            Tab(text: 'LIFTS'),
-            Tab(text: 'PR BOARD'),
+            Tab(text: tr('OVERVIEW')),
+            Tab(text: tr('LIFTS')),
+            Tab(text: tr('PR BOARD')),
           ],
         ),
         Expanded(
@@ -65,9 +66,9 @@ class _Overview extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                Stat('Workouts', app.workouts.length.toDouble()),
-                Stat('${app.unit} lifted', app.disp(total), compact: true, colors: pp),
-                Stat('Best streak', app.bestStreak.toDouble(), colors: fire),
+                Stat(tr('Workouts'), app.workouts.length.toDouble()),
+                Stat(tr('{0} lifted', [app.unit]), app.disp(total), compact: true, colors: pp),
+                Stat(tr('Best streak'), app.bestStreak.toDouble(), colors: fire),
               ],
             ),
           ),
@@ -79,8 +80,8 @@ class _Overview extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                title('Weekly volume (${app.unit})'),
-                barChart(vol, labels: [for (var k = vol.length - 1; k >= 0; k--) k == 0 ? 'NOW' : '-${k}W']),
+                title(tr('Weekly volume ({0})', [app.unit])),
+                barChart(vol, labels: [for (var k = vol.length - 1; k >= 0; k--) k == 0 ? tr('NOW') : '-${k}W']),
               ],
             ),
           ),
@@ -91,7 +92,7 @@ class _Overview extends StatelessWidget {
             glow: cyan,
             child: Column(
               children: [
-                title('Muscle balance · 4 weeks', colors: cl),
+                title(tr('Muscle balance · 4 weeks'), colors: cl),
                 radarChart(radar),
               ],
             ),
@@ -103,7 +104,7 @@ class _Overview extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                title('Sets per muscle · this week'),
+                title(tr('Sets per muscle · this week')),
                 for (final m in Muscle.values.where((m) => week[m]! > 0).toList()..sort((a, b) => week[b]!.compareTo(week[a]!)))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -118,9 +119,9 @@ class _Overview extends StatelessWidget {
                       ],
                     ),
                   ),
-                if (week.values.every((v) => v == 0)) Text('No sets this week yet. Go train!', style: small),
+                if (week.values.every((v) => v == 0)) Text(tr('No sets this week yet. Go train!'), style: small),
                 const SizedBox(height: 4),
-                Text('Aim for 10–20 hard sets per muscle per week.', style: small.copyWith(fontSize: 11)),
+                Text(tr('Aim for 10–20 hard sets per muscle per week.'), style: small.copyWith(fontSize: 11)),
               ],
             ),
           ),
@@ -130,8 +131,8 @@ class _Overview extends StatelessWidget {
           Glass(
             child: Column(
               children: [
-                title('Muscle heatmap'),
-                BodyMap(heat: app.weekHeat, height: 300, info: (m) => '${app.num(week[m]!)} SETS'),
+                title(tr('Muscle heatmap')),
+                BodyMap(heat: app.weekHeat, height: 300, info: (m) => tr('{0} SETS', [app.num(week[m]!)])),
               ],
             ),
           ),
@@ -142,7 +143,7 @@ class _Overview extends StatelessWidget {
             glow: lime,
             child: Column(
               children: [
-                title('Training calendar', colors: cl),
+                title(tr('Training calendar'), colors: cl),
                 CalendarHeat(app.calendar, weeks: 20),
               ],
             ),
@@ -164,7 +165,7 @@ class _LiftsState extends State<_Lifts> {
   @override
   Widget build(BuildContext context) {
     final ids = app.performed();
-    if (ids.isEmpty) return Center(child: Text('Finish a workout to track lifts', style: small));
+    if (ids.isEmpty) return Center(child: Text(tr('Finish a workout to track lifts'), style: small));
     final id = ids.contains(sel) ? sel! : ids.first;
     final p = app.progress(id), sug = app.suggestion(id), b = app.bests(id);
     return ListView(
@@ -183,7 +184,7 @@ class _LiftsState extends State<_Lifts> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('ESTIMATED 1RM', style: bebas(18, muted)),
+              Text(tr('ESTIMATED 1RM'), style: bebas(18, muted)),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -211,7 +212,7 @@ class _LiftsState extends State<_Lifts> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              title('Top set weight'),
+              title(tr('Top set weight')),
               areaChart([for (final x in p) app.disp(x.$3)], colors: pp, labels: [for (final x in p) dateStr(x.$1)]),
             ],
           ),
@@ -234,7 +235,7 @@ class _LiftsState extends State<_Lifts> {
               children: [
                 const Icon(Icons.warning_amber_rounded, color: gold),
                 const SizedBox(width: 10),
-                Expanded(child: Text('Plateau detected. ${app.plateauTip(id)}')),
+                Expanded(child: Text(tr('Plateau detected. {0}', [app.plateauTip(id)]))),
               ],
             ),
           ),
@@ -255,7 +256,7 @@ Widget _bestGrid(Map<String, Best> b) => GridView.count(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(e.key.toUpperCase(), style: small.copyWith(fontSize: 10, letterSpacing: 1)),
+          Text(tr(e.key).toUpperCase(), style: small.copyWith(fontSize: 10, letterSpacing: 1)),
           GradText(e.value.label, bebas(22), colors: fire),
           Text(dateStr(e.value.date), style: small.copyWith(fontSize: 10)),
         ],
@@ -268,7 +269,7 @@ class _PRBoard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ids = app.performed();
-    if (ids.isEmpty) return Center(child: Text('Your PRs will show up here', style: small));
+    if (ids.isEmpty) return Center(child: Text(tr('Your PRs will show up here'), style: small));
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 170),
       itemCount: ids.length,
@@ -293,4 +294,10 @@ class _PRBoard extends StatelessWidget {
       ),
     );
   }
+}
+
+class PRBoardScreen extends StatelessWidget {
+  const PRBoardScreen({super.key});
+  @override
+  Widget build(BuildContext context) => Screen(tr('PR BOARD'), const _PRBoard());
 }

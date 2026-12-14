@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'l10n.dart';
 import 'models.dart';
 import 'ui.dart';
 
@@ -95,7 +96,7 @@ class _BodyMapState extends State<BodyMap> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [_toggle('FRONT', false), const SizedBox(width: 8), _toggle('BACK', true)]),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [_toggle(tr('FRONT'), false), const SizedBox(width: 8), _toggle(tr('BACK'), true)]),
       const SizedBox(height: 8),
       GestureDetector(
         onTapUp: (d) => _tap(d.localPosition),
@@ -129,7 +130,7 @@ class _BodyMapState extends State<BodyMap> with TickerProviderStateMixin {
       AnimatedSwitcher(
         duration: const Duration(milliseconds: 250),
         child: sel == null
-            ? Text('Tap a muscle · swipe to rotate', key: const ValueKey(0), style: small)
+            ? Text(tr('Tap a muscle · swipe to rotate'), key: const ValueKey(0), style: small)
             : Text('${sel!.label.toUpperCase()}${widget.info == null ? '' : '  ·  ${widget.info!(sel!)}'}', key: ValueKey(sel), style: bebas(20, lime)),
       ),
     ],

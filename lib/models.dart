@@ -1,9 +1,11 @@
+import 'l10n.dart';
+
 enum Muscle { chest, shoulders, biceps, triceps, forearms, abs, obliques, traps, lats, midBack, lowerBack, glutes, quads, hamstrings, calves }
 
 const muscleLabels = ['Chest', 'Shoulders', 'Biceps', 'Triceps', 'Forearms', 'Abs', 'Obliques', 'Traps', 'Lats', 'Mid Back', 'Lower Back', 'Glutes', 'Quads', 'Hamstrings', 'Calves'];
 
 extension MuscleX on Muscle {
-  String get label => muscleLabels[index];
+  String get label => tr(muscleLabels[index]);
 }
 
 /// Radar chart groups.
@@ -17,14 +19,16 @@ const muscleGroups = {
 };
 
 class Exercise {
-  final String id, name, equip, pattern, tip;
+  final String id, nameEn, equip, pattern, tip;
+  final String? base; // English base movement name (built-ins) for translation
   final List<Muscle> primary, secondary;
   final bool custom;
-  const Exercise(this.id, this.name, this.equip, this.primary, this.secondary, this.pattern, this.tip, {this.custom = false});
+  const Exercise(this.id, this.nameEn, this.equip, this.primary, this.secondary, this.pattern, this.tip, {this.custom = false, this.base});
+  String get name => base == null ? nameEn : exName(base!, equip);
   bool get lower => primary.any((m) => [Muscle.quads, Muscle.glutes, Muscle.hamstrings, Muscle.lowerBack].contains(m));
-  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'equip': equip, 'p': primary.map((m) => m.index).toList(), 's': secondary.map((m) => m.index).toList(), 'pat': pattern, 'tip': tip};
+  Map<String, dynamic> toJson() => {'id': id, 'name': nameEn, 'base': base, 'equip': equip, 'p': primary.map((m) => m.index).toList(), 's': secondary.map((m) => m.index).toList(), 'pat': pattern, 'tip': tip};
   factory Exercise.fromJson(Map j) =>
-      Exercise(j['id'], j['name'], j['equip'], [for (final i in j['p']) Muscle.values[i]], [for (final i in j['s']) Muscle.values[i]], j['pat'], j['tip'], custom: true);
+      Exercise(j['id'], j['name'], j['equip'], [for (final i in j['p']) Muscle.values[i]], [for (final i in j['s']) Muscle.values[i]], j['pat'], j['tip'], custom: true, base: j['base']);
 }
 
 /// Set type: N normal, W warm-up, D drop, F failure.

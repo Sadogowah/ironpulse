@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../models.dart';
+import '../l10n.dart';
 import '../store.dart';
 import '../ui.dart';
 
@@ -15,12 +16,12 @@ class BodyScreen extends StatelessWidget {
     child: ListenableBuilder(
       listenable: app,
       builder: (_, _) => Screen(
-        'Body & photos',
+        tr('Body & photos'),
         const TabBarView(children: [_Measure(), _Photos()]),
-        bottom: const TabBar(
+        bottom: TabBar(
           tabs: [
-            Tab(text: 'MEASUREMENTS'),
-            Tab(text: 'PHOTOS'),
+            Tab(text: tr('MEASUREMENTS')),
+            Tab(text: tr('PHOTOS')),
           ],
         ),
       ),
@@ -57,7 +58,7 @@ class _MeasureState extends State<_Measure> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('LOG MEASUREMENTS', style: bebas(28)),
+        title: Text(tr('LOG MEASUREMENTS'), style: bebas(28)),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -67,7 +68,7 @@ class _MeasureState extends State<_Measure> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: TextField(
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: m[0].toUpperCase() + m.substring(1), suffixText: u(m)),
+                    decoration: InputDecoration(labelText: tr(m), suffixText: u(m)),
                     onChanged: (v) {
                       final d = double.tryParse(v.replaceAll(',', '.'));
                       d == null ? vals.remove(m) : vals[m] = back(m, d);
@@ -77,7 +78,7 @@ class _MeasureState extends State<_Measure> {
             ],
           ),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Save'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Save')))],
       ),
     );
     if (ok == true && vals.isNotEmpty) {
@@ -94,7 +95,7 @@ class _MeasureState extends State<_Measure> {
       children: [
         Wrap(
           spacing: 8,
-          children: [for (final m in bodyMetrics) ChoiceChip(label: Text(m.toUpperCase()), selected: k == m, onSelected: (_) => setState(() => k = m))],
+          children: [for (final m in bodyMetrics) ChoiceChip(label: Text(tr(m).toUpperCase()), selected: k == m, onSelected: (_) => setState(() => k = m))],
         ),
         const SizedBox(height: 12),
         Glass(
@@ -125,7 +126,7 @@ class _MeasureState extends State<_Measure> {
             ],
           ),
         ),
-        NeonButton('LOG TODAY', icon: Icons.add_rounded, expand: true, onTap: _log),
+        NeonButton(tr('LOG TODAY'), icon: Icons.add_rounded, expand: true, onTap: _log),
         const SizedBox(height: 16),
         for (final b in app.body.reversed.take(20))
           Glass(
@@ -167,11 +168,11 @@ class _PhotosState extends State<_Photos> {
         Row(
           children: [
             Expanded(
-              child: NeonButton('CAMERA', icon: Icons.photo_camera_rounded, onTap: () => _add(ImageSource.camera)),
+              child: NeonButton(tr('CAMERA'), icon: Icons.photo_camera_rounded, onTap: () => _add(ImageSource.camera)),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: NeonButton('GALLERY', icon: Icons.photo_library_rounded, colors: cl, onTap: () => _add(ImageSource.gallery)),
+              child: NeonButton(tr('GALLERY'), icon: Icons.photo_library_rounded, colors: cl, onTap: () => _add(ImageSource.gallery)),
             ),
           ],
         ),
@@ -180,7 +181,7 @@ class _PhotosState extends State<_Photos> {
           Glass(
             child: Padding(
               padding: const EdgeInsets.all(20),
-              child: Text('Add at least 2 photos to unlock the before/after slider. Same pose, same light, every 2–4 weeks.', textAlign: TextAlign.center, style: small),
+              child: Text(tr('Add at least 2 photos to unlock the before/after slider. Same pose, same light, every 2–4 weeks.'), textAlign: TextAlign.center, style: small),
             ),
           )
         else
@@ -189,7 +190,7 @@ class _PhotosState extends State<_Photos> {
             padding: const EdgeInsets.all(10),
             child: Column(
               children: [
-                title('Before / after'),
+                title(tr('Before / after')),
                 AspectRatio(
                   aspectRatio: 3 / 4,
                   child: LayoutBuilder(
@@ -230,8 +231,8 @@ class _PhotosState extends State<_Photos> {
                                 child: const Icon(Icons.compare_arrows_rounded),
                               ),
                             ),
-                            Positioned(left: 10, top: 10, child: Text('BEFORE · ${dateStr(before.d)}', style: bebas(18))),
-                            Positioned(right: 10, top: 10, child: Text('AFTER · ${dateStr(after.d)}', style: bebas(18))),
+                            Positioned(left: 10, top: 10, child: Text('${tr('BEFORE')} · ${dateStr(before.d)}', style: bebas(18))),
+                            Positioned(right: 10, top: 10, child: Text('${tr('AFTER')} · ${dateStr(after.d)}', style: bebas(18))),
                           ],
                         ),
                       ),
@@ -239,11 +240,11 @@ class _PhotosState extends State<_Photos> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text('Long-press a photo below to set BEFORE, tap to set AFTER', style: small.copyWith(fontSize: 11)),
+                Text(tr('Long-press a photo below to set BEFORE, tap to set AFTER'), style: small.copyWith(fontSize: 11)),
               ],
             ),
           ),
-        if (ps.isNotEmpty) title('Timeline', colors: cl),
+        if (ps.isNotEmpty) title(tr('Timeline'), colors: cl),
         for (final (i, p) in ps.reversed.indexed)
           SpringIn(
             i,
@@ -271,10 +272,10 @@ class _PhotosState extends State<_Photos> {
                           Text(dateStr(p.d).toUpperCase(), style: bebas(24)),
                           Text(
                             p == before
-                                ? 'BEFORE'
+                                ? tr('BEFORE')
                                 : p == after
-                                ? 'AFTER'
-                                : '${DateTime.now().difference(p.d).inDays} days ago',
+                                ? tr('AFTER')
+                                : tr('{0} days ago', [DateTime.now().difference(p.d).inDays]),
                             style: small,
                           ),
                         ],

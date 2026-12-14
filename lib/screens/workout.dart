@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:vibration/vibration.dart';
 
 import '../models.dart';
+import '../l10n.dart';
 import '../store.dart';
 import '../ui.dart';
 import 'library.dart';
@@ -73,7 +74,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
       final prs = app.checkPR(e.ex, s);
       if (prs.isNotEmpty) {
         w.prs++;
-        _celebrate('${app.ex(e.ex).name}\n${prs.join(' · ')}');
+        _celebrate('${app.ex(e.ex).name}\n${prs.map(tr).join(' · ')}');
       }
       final idx = w.ex.indexOf(e);
       if (!e.ss || idx == w.ex.length - 1) {
@@ -101,13 +102,13 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          title: const Text('No sets completed'),
-          content: const Text('Discard this workout?'),
+          title: Text(tr('No sets completed')),
+          content: Text(tr('Discard this workout?')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep going')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Keep going'))),
             TextButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const Text('Discard', style: TextStyle(color: pink)),
+              child: Text(tr('Discard'), style: TextStyle(color: pink)),
             ),
           ],
         ),
@@ -127,9 +128,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
     final n = await showDialog<String>(
       context: context,
       builder: (d) => AlertDialog(
-        title: const Text('Workout name'),
+        title: Text(tr('Workout name')),
         content: TextField(controller: c, autofocus: true),
-        actions: [TextButton(onPressed: () => Navigator.pop(d, c.text), child: const Text('Save'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(d, c.text), child: Text(tr('Save')))],
       ),
     );
     if (n != null && n.trim().isNotEmpty) setState(() => w.name = n.trim());
@@ -160,14 +161,14 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                               children: [
                                 Text(w.name.toUpperCase(), style: bebas(26), overflow: TextOverflow.ellipsis),
                                 Text(
-                                  '${clock(w.duration.inSeconds)} · ${app.w(w.ex.fold(0.0, (a, e) => a + e.work.fold(0.0, (b, s) => b + s.vol)))} · ${w.ex.fold(0, (a, e) => a + e.work.length)} sets',
+                                  '${clock(w.duration.inSeconds)} · ${app.w(w.ex.fold(0.0, (a, e) => a + e.work.fold(0.0, (b, s) => b + s.vol)))} · ${w.ex.fold(0, (a, e) => a + e.work.length)} ${tr('sets')}',
                                   style: small,
                                 ),
                               ],
                             ),
                           ),
                         ),
-                        NeonButton('FINISH', colors: cl, onTap: _finish),
+                        NeonButton(tr('FINISH'), colors: cl, onTap: _finish),
                       ],
                     ),
                   ),
@@ -177,7 +178,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                       children: [
                         for (final (i, e) in w.ex.indexed) SpringIn(i, _ExCard(e, i, onComplete: _complete, refresh: () => setState(() {}))),
                         NeonButton(
-                          'ADD EXERCISE',
+                          tr('ADD EXERCISE'),
                           icon: Icons.add_rounded,
                           expand: true,
                           onTap: () async {
@@ -191,7 +192,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                             app.discard();
                             Navigator.pop(context);
                           },
-                          child: const Text('Cancel workout', style: TextStyle(color: pink)),
+                          child: Text(tr('Cancel workout'), style: TextStyle(color: pink)),
                         ),
                       ],
                     ),
@@ -223,8 +224,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('REST', style: bebas(28)),
-                          Text('Breathe. Next set loading…', style: small),
+                          Text(tr('REST'), style: bebas(28)),
+                          Text(tr('Breathe. Next set loading…'), style: small),
                           const SizedBox(height: 8),
                           Row(
                             children: [
@@ -235,7 +236,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                                 ),
                               TextButton(
                                 onPressed: () => setState(() => restLeft = 0),
-                                child: Text('SKIP', style: bebas(18, pink)),
+                                child: Text(tr('SKIP'), style: bebas(18, pink)),
                               ),
                             ],
                           ),
@@ -277,7 +278,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(Icons.emoji_events_rounded, color: gold, size: 56),
-                        GradText('NEW PR!', bebas(58), colors: fire),
+                        GradText(tr('NEW PR!'), bebas(58), colors: fire),
                         Text(prBanner ?? '', textAlign: TextAlign.center, style: bebas(20)),
                       ],
                     ),
@@ -319,7 +320,7 @@ class _ExCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (inSS) Text('SUPERSET', style: bebas(13, purple)),
+                    if (inSS) Text(tr('SUPERSET'), style: bebas(13, purple)),
                     Text(x.name.toUpperCase(), style: bebas(22, cyan)),
                     Text([...x.primary, ...x.secondary].map((m) => m.label).join(' · '), style: small.copyWith(fontSize: 11)),
                   ],
@@ -327,7 +328,7 @@ class _ExCard extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(Icons.album_rounded, color: lime),
-                tooltip: 'Plate calculator',
+                tooltip: tr('Plate calculator'),
                 onPressed: () => showPlates(context, e.sets.fold(0.0, (a, s) => max(a, s.kg))),
               ),
               PopupMenuButton<String>(
@@ -339,9 +340,9 @@ class _ExCard extends StatelessWidget {
                   refresh();
                 },
                 itemBuilder: (_) => [
-                  if (idx < w.ex.length - 1) PopupMenuItem(value: 'ss', child: Text(e.ss ? 'Unlink superset' : 'Superset with next')),
-                  if (idx > 0) const PopupMenuItem(value: 'up', child: Text('Move up')),
-                  const PopupMenuItem(value: 'rm', child: Text('Remove exercise')),
+                  if (idx < w.ex.length - 1) PopupMenuItem(value: 'ss', child: Text(e.ss ? tr('Unlink superset') : tr('Superset with next'))),
+                  if (idx > 0) PopupMenuItem(value: 'up', child: Text(tr('Move up'))),
+                  PopupMenuItem(value: 'rm', child: Text(tr('Remove exercise'))),
                 ],
               ),
             ],
@@ -370,7 +371,7 @@ class _ExCard extends StatelessWidget {
                   const Icon(Icons.warning_amber_rounded, color: gold, size: 18),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text('Plateau: ${app.plateauTip(e.ex)}', style: const TextStyle(color: gold, fontSize: 12)),
+                    child: Text(tr('Plateau: {0}', [app.plateauTip(e.ex)]), style: const TextStyle(color: gold, fontSize: 12)),
                   ),
                 ],
               ),
@@ -381,7 +382,7 @@ class _ExCard extends StatelessWidget {
               initialValue: e.note,
               onChanged: (v) => e.note = v,
               style: const TextStyle(fontSize: 13),
-              decoration: const InputDecoration(hintText: 'Notes…', prefixIcon: Icon(Icons.edit_note_rounded, size: 18)),
+              decoration: InputDecoration(hintText: tr('Notes…'), prefixIcon: Icon(Icons.edit_note_rounded, size: 18)),
             ),
           ),
           const SizedBox(height: 8),
@@ -389,10 +390,10 @@ class _ExCard extends StatelessWidget {
             style: small.copyWith(fontSize: 10, letterSpacing: 1, fontFamily: 'Inter'),
             child: Row(
               children: [
-                const SizedBox(width: 34, child: Text('SET')),
-                const Expanded(flex: 3, child: Text('PREVIOUS')),
+                SizedBox(width: 34, child: Text(tr('SET'))),
+                Expanded(flex: 3, child: Text(tr('PREVIOUS'))),
                 Expanded(flex: 2, child: Text(app.unit.toUpperCase(), textAlign: TextAlign.center)),
-                const Expanded(flex: 2, child: Text('REPS', textAlign: TextAlign.center)),
+                Expanded(flex: 2, child: Text(tr('REPS'), textAlign: TextAlign.center)),
                 const Expanded(flex: 2, child: Text('RPE', textAlign: TextAlign.center)),
                 const SizedBox(width: 48),
               ],
@@ -470,7 +471,7 @@ class _ExCard extends StatelessWidget {
               refresh();
             },
             icon: const Icon(Icons.add_rounded, color: cyan),
-            label: Text('ADD SET', style: bebas(18, cyan)),
+            label: Text(tr('ADD SET'), style: bebas(18, cyan)),
           ),
         ],
       ),
@@ -542,7 +543,7 @@ void showPlates(BuildContext context, double kg) {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GradText('PLATE CALCULATOR', bebas(32), colors: cl),
+              GradText(tr('PLATE CALCULATOR'), bebas(32), colors: cl),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -551,7 +552,7 @@ void showPlates(BuildContext context, double kg) {
                       initialValue: app.num(target),
                       keyboardType: TextInputType.number,
                       style: bebas(28),
-                      decoration: InputDecoration(suffixText: app.unit, labelText: 'Target'),
+                      decoration: InputDecoration(suffixText: app.unit, labelText: tr('Target')),
                       onChanged: (v) => set(() => target = double.tryParse(v) ?? 0),
                     ),
                   ),
@@ -587,8 +588,8 @@ void showPlates(BuildContext context, double kg) {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(ps.isEmpty ? 'Just the bar' : 'EACH SIDE: ${ps.map(app.num).join(' + ')}', style: bebas(22, lime)),
-              if ((loaded - target).abs() > .01) Text('Closest load: ${app.num(loaded)} ${app.unit}', style: small),
+              Text(ps.isEmpty ? tr('Just the bar') : tr('EACH SIDE: {0}', [ps.map(app.num).join(' + ')]), style: bebas(22, lime)),
+              if ((loaded - target).abs() > .01) Text(tr('Closest load: {0}', ['${app.num(loaded)} ${app.unit}']), style: small),
             ],
           ),
         );
@@ -609,12 +610,12 @@ class SummaryScreen extends StatelessWidget {
     final png = await img.toByteData(format: ui.ImageByteFormat.png);
     final f = File('${(await getTemporaryDirectory()).path}/ironpulse_${w.id}.png');
     await f.writeAsBytes(png!.buffer.asUint8List());
-    await SharePlus.instance.share(ShareParams(files: [XFile(f.path)], text: 'Just crushed ${w.name} on IRONPULSE ⚡'));
+    await SharePlus.instance.share(ShareParams(files: [XFile(f.path)], text: tr('Just crushed {0} on IRONPULSE ⚡', [w.name])));
   }
 
   @override
   Widget build(BuildContext context) => Screen(
-    'Workout complete',
+    tr('Workout complete'),
     ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -624,7 +625,7 @@ class SummaryScreen extends StatelessWidget {
             child: Column(
               children: [
                 GradText('+${app.xpOf(w)} XP', bebas(64), colors: cl),
-                if (w.prs > 0) Text('${w.prs} NEW PR${w.prs > 1 ? 'S' : ''} 🏆', style: bebas(24, gold)),
+                if (w.prs > 0) Text('${w.prs} × ${tr('NEW PR!')} 🏆', style: bebas(24, gold)),
               ],
             ),
           ),
@@ -637,9 +638,9 @@ class SummaryScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        SpringIn(2, NeonButton('SHARE TO STORY', icon: Icons.ios_share_rounded, expand: true, onTap: () => _share(context))),
+        SpringIn(2, NeonButton(tr('SHARE TO STORY'), icon: Icons.ios_share_rounded, expand: true, onTap: () => _share(context))),
         const SizedBox(height: 12),
-        SpringIn(3, NeonButton('DONE', colors: cl, expand: true, onTap: () => Navigator.pop(context))),
+        SpringIn(3, NeonButton(tr('DONE'), colors: cl, expand: true, onTap: () => Navigator.pop(context))),
       ],
     ),
   );
@@ -674,16 +675,16 @@ class ShareCard extends StatelessWidget {
         Text(w.name.toUpperCase(), style: bebas(40), maxLines: 2),
         const SizedBox(height: 10),
         GradText(fmtK(app.disp(w.volume)), bebas(80), colors: cl),
-        Text('${app.unit.toUpperCase()} MOVED', style: bebas(18, muted)),
+        Text('${app.unit.toUpperCase()} ${tr('MOVED')}', style: bebas(18, muted)),
         const SizedBox(height: 14),
         Row(
           children: [
-            for (final (v, l) in [('${w.duration.inMinutes}', 'MIN'), ('${w.sets}', 'SETS'), ('${w.prs}', 'PRS')])
+            for (final (v, l) in [('${w.duration.inMinutes}', tr('MIN')), ('${w.sets}', tr('SETS')), ('${w.prs}', tr('PRS'))])
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(v, style: bebas(32, l == 'PRS' && w.prs > 0 ? gold : Colors.white)),
+                    Text(v, style: bebas(32, l == tr('PRS') && w.prs > 0 ? gold : Colors.white)),
                     Text(l, style: small),
                   ],
                 ),
@@ -701,7 +702,7 @@ class ShareCard extends StatelessWidget {
         Row(
           children: [
             Flame(size: 20, lit: app.streak > 0),
-            Text(' ${app.streak} DAY STREAK', style: bebas(16, orange)),
+            Text(' ${tr('{0} DAY STREAK', [app.streak])}', style: bebas(16, orange)),
             const Spacer(),
             Text('LVL ${app.level.$1}', style: bebas(16, cyan)),
           ],

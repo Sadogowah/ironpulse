@@ -138,7 +138,7 @@ final List<Exercise> builtinExercises = () {
     for (final code in f[3].split('')) {
       final eq = equipNames[code]!;
       final name = code == 'W' ? f[0] : '$eq ${f[0]}';
-      out.add(Exercise(slug(name), name, eq, p, s, f[4], f[5]));
+      out.add(Exercise(slug(name), name, eq, p, s, f[4], f[5], base: f[0]));
     }
   }
   return out;

@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ironpulse/exercises.dart';
+import 'package:ironpulse/l10n.dart';
+import 'package:ironpulse/screens/history.dart';
+import 'package:ironpulse/screens/profile.dart';
+import 'package:ironpulse/screens/stats.dart';
 import 'package:ironpulse/main.dart';
 import 'package:ironpulse/screens/body.dart';
 import 'package:ironpulse/screens/library.dart';
@@ -59,8 +63,10 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  for (final (n, w) in [('library', const LibraryScreen() as Widget), ('routines', const RoutinesScreen()), ('plan', const PlanGenerator()), ('body', const BodyScreen()), ('settings', const SettingsScreen())]) {
-    testWidgets(n, (t) async {
+  for (final l in ['en', 'pl', 'de', 'es'])
+  for (final (n, w) in [('library', const LibraryScreen() as Widget), ('routines', const RoutinesScreen()), ('plan', const PlanGenerator()), ('body', const BodyScreen()), ('settings', const SettingsScreen()), ('history', const HistoryScreen()), ('profile', const ProfileScreen()), ('prs', const PRBoardScreen()), ('home', const Shell())]) {
+    testWidgets('$n $l', (t) async {
+      langNote.value = l;
       t.view.physicalSize = const Size(1080, 2340);
       await show(t, w);
       expect(t.takeException(), isNull);

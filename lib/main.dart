@@ -7,6 +7,7 @@ import 'screens/routines.dart';
 import 'screens/social.dart';
 import 'screens/stats.dart';
 import 'screens/workout.dart';
+import 'l10n.dart';
 import 'store.dart';
 import 'ui.dart';
 
@@ -20,7 +21,7 @@ Future<void> main() async {
 class IronPulse extends StatelessWidget {
   const IronPulse({super.key});
   @override
-  Widget build(BuildContext context) => MaterialApp(title: 'IRONPULSE', debugShowCheckedModeBanner: false, theme: buildTheme(), scrollBehavior: const NoGlow(), home: const Shell());
+  Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: langNote, builder: (_, l, _) => MaterialApp(key: ValueKey(l), title: 'IRONPULSE', debugShowCheckedModeBanner: false, theme: buildTheme(), scrollBehavior: const NoGlow(), home: const Shell()));
 }
 
 class Shell extends StatefulWidget {
@@ -50,11 +51,11 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       context: context,
       barrierDismissible: false,
       builder: (c) => AlertDialog(
-        title: GradText('WELCOME TO IRONPULSE', bebas(30)),
-        content: const Text('Load 9 weeks of demo training so you can explore charts, PRs and the muscle map? You can wipe it anytime in Settings.'),
+        title: GradText(tr('WELCOME TO IRONPULSE'), bebas(30)),
+        content: Text(tr('Load 9 weeks of demo training so you can explore charts, PRs and the muscle map? You can wipe it anytime in Settings.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Start fresh')),
-          NeonButton('LOAD DEMO', onTap: () => Navigator.pop(c, true)),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Start fresh'))),
+          NeonButton(tr('LOAD DEMO'), onTap: () => Navigator.pop(c, true)),
         ],
       ),
     );
@@ -126,11 +127,11 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           child: Row(
             children: [
               for (final (i, ic, l) in [
-                (0, Icons.home_rounded, 'HOME'),
-                (1, Icons.insights_rounded, 'STATS'),
+                (0, Icons.home_rounded, tr('HOME')),
+                (1, Icons.insights_rounded, tr('STATS')),
                 (-1, null, ''),
-                (2, Icons.groups_rounded, 'SOCIAL'),
-                (3, Icons.person_rounded, 'PROFILE'),
+                (2, Icons.groups_rounded, tr('SOCIAL')),
+                (3, Icons.person_rounded, tr('PROFILE')),
               ])
                 Expanded(
                   child: i < 0
@@ -138,7 +139,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
                           padding: const EdgeInsets.only(top: 50),
                           child: ListenableBuilder(
                             listenable: app,
-                            builder: (_, _) => Text(app.active == null ? 'START' : 'RESUME', textAlign: TextAlign.center, style: bebas(14, muted)),
+                            builder: (_, _) => Text(app.active == null ? tr('START') : tr('RESUME'), textAlign: TextAlign.center, style: bebas(14, muted)),
                           ),
                         )
                       : InkWell(
@@ -194,7 +195,7 @@ Future<void> startSheet(BuildContext context) async {
           GradText("LET'S GET IT", bebas(40)),
           const SizedBox(height: 12),
           NeonButton(
-            'EMPTY WORKOUT',
+            tr('EMPTY WORKOUT'),
             icon: Icons.bolt_rounded,
             expand: true,
             onTap: () {
@@ -205,13 +206,13 @@ Future<void> startSheet(BuildContext context) async {
           ),
           const SizedBox(height: 18),
           title(
-            'Routines',
+            tr('Routines'),
             trailing: TextButton(
               onPressed: () {
                 Navigator.pop(c);
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const RoutinesScreen()));
               },
-              child: const Text('Manage'),
+              child: Text(tr('Manage')),
             ),
           ),
           if (app.routines.isEmpty)
@@ -224,7 +225,7 @@ Future<void> startSheet(BuildContext context) async {
                 children: [
                   const Icon(Icons.auto_awesome, color: lime),
                   const SizedBox(width: 12),
-                  Expanded(child: Text('No routines yet. Generate a plan →', style: bebas(20))),
+                  Expanded(child: Text(tr('No routines yet. Generate a plan →'), style: bebas(20))),
                 ],
               ),
             ),
@@ -247,7 +248,7 @@ Future<void> startSheet(BuildContext context) async {
                       ],
                     ),
                   ),
-                  if (r == app.nextRoutine) Text('NEXT', style: bebas(16, lime)),
+                  if (r == app.nextRoutine) Text(tr('NEXT'), style: bebas(16, lime)),
                   const Icon(Icons.play_arrow_rounded, color: pink),
                 ],
               ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models.dart';
+import '../l10n.dart';
 import '../store.dart';
 import '../ui.dart';
 
@@ -29,17 +30,17 @@ class SocialTab extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Row(
             children: [
-              GradText('SQUAD', bebas(40)),
+              GradText(tr('SQUAD'), bebas(40)),
               const Spacer(),
-              Text('OFFLINE DEMO', style: bebas(14, muted)),
+              Text(tr('OFFLINE DEMO'), style: bebas(14, muted)),
             ],
           ),
         ),
-        const TabBar(
+        TabBar(
           tabs: [
-            Tab(text: 'FEED'),
-            Tab(text: 'LEADERBOARD'),
-            Tab(text: 'FRIENDS'),
+            Tab(text: tr('FEED')),
+            Tab(text: tr('LEADERBOARD')),
+            Tab(text: tr('FRIENDS')),
           ],
         ),
         Expanded(
@@ -78,7 +79,7 @@ class _Feed extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(me ? 'You' : f.who, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          Text(me ? tr('You') : f.who, style: const TextStyle(fontWeight: FontWeight.w700)),
                           Text(ago(f.date), style: small),
                         ],
                       ),
@@ -166,15 +167,15 @@ class _BoardState extends State<_Board> {
   String k = 'Weekly volume';
   @override
   Widget build(BuildContext context) {
-    final rows = [('You', '😎', app.myStats[k]!), for (final f in app.friends) (f.name, f.emoji, app.friendStats(f)[k]!)]..sort((a, b) => b.$3.compareTo(a.$3));
+    final rows = [(tr('You'), '😎', app.myStats[k]!), for (final f in app.friends) (f.name, f.emoji, app.friendStats(f)[k]!)]..sort((a, b) => b.$3.compareTo(a.$3));
     final hi = max(1.0, rows.first.$3);
-    String fmt(double v) => k == 'Streak' ? '${v.round()} days' : '${fmtK(app.disp(v))} ${app.unit}';
+    String fmt(double v) => k == 'Streak' ? tr('{0} days', [v.round()]) : '${fmtK(app.disp(v))} ${app.unit}';
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 170),
       children: [
         Wrap(
           spacing: 6,
-          children: [for (final m in app.myStats.keys) ChoiceChip(label: Text(m), selected: k == m, onSelected: (_) => setState(() => k = m))],
+          children: [for (final m in app.myStats.keys) ChoiceChip(label: Text(tr(m)), selected: k == m, onSelected: (_) => setState(() => k = m))],
         ),
         const SizedBox(height: 12),
         for (final (i, r) in rows.indexed)
@@ -182,7 +183,7 @@ class _BoardState extends State<_Board> {
             i,
             Glass(
               key: ValueKey('$k$i'),
-              glow: r.$1 == 'You'
+              glow: r.$1 == tr('You')
                   ? lime
                   : i == 0
                   ? gold
@@ -191,7 +192,7 @@ class _BoardState extends State<_Board> {
               child: Row(
                 children: [
                   SizedBox(width: 34, child: Text(i < 3 ? ['🥇', '🥈', '🥉'][i] : '${i + 1}', style: i < 3 ? const TextStyle(fontSize: 22) : bebas(24, muted))),
-                  avatar(r.$2, size: 38, colors: r.$1 == 'You' ? cl : pp),
+                  avatar(r.$2, size: 38, colors: r.$1 == tr('You') ? cl : pp),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -199,7 +200,7 @@ class _BoardState extends State<_Board> {
                       children: [
                         Text(r.$1, style: const TextStyle(fontWeight: FontWeight.w700)),
                         const SizedBox(height: 4),
-                        bar(r.$3 / hi, colors: r.$1 == 'You' ? cl : pp, h: 6),
+                        bar(r.$3 / hi, colors: r.$1 == tr('You') ? cl : pp, h: 6),
                       ],
                     ),
                   ),
@@ -222,13 +223,13 @@ class _Friends extends StatelessWidget {
     final n = await showDialog<String>(
       context: context,
       builder: (d) => AlertDialog(
-        title: Text('ADD FRIEND', style: bebas(28)),
+        title: Text(tr('ADD FRIEND'), style: bebas(28)),
         content: TextField(
           controller: c,
           autofocus: true,
           decoration: const InputDecoration(prefixText: '@', hintText: 'username'),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(d, c.text.trim()), child: const Text('Add'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(d, c.text.trim()), child: Text(tr('Add')))],
       ),
     );
     if (n == null || n.isEmpty) return;
@@ -241,9 +242,9 @@ class _Friends extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 170),
     children: [
-      NeonButton('ADD FRIEND', icon: Icons.person_add_alt_1_rounded, expand: true, onTap: () => _add(context)),
+      NeonButton(tr('ADD FRIEND'), icon: Icons.person_add_alt_1_rounded, expand: true, onTap: () => _add(context)),
       const SizedBox(height: 8),
-      Text('Friends are simulated on-device until a sync server is connected.', style: small.copyWith(fontSize: 11), textAlign: TextAlign.center),
+      Text(tr('Friends are simulated on-device until a sync server is connected.'), style: small.copyWith(fontSize: 11), textAlign: TextAlign.center),
       const SizedBox(height: 12),
       for (final f in app.friends)
         Glass(
@@ -257,7 +258,7 @@ class _Friends extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(f.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    Text('🔥 ${app.friendStats(f)['Streak']!.round()} day streak · ${fmtK(app.disp(app.friendStats(f)['Weekly volume']!))} ${app.unit} this week', style: small),
+                    Text(tr('🔥 {0} day streak · {1} this week', [app.friendStats(f)['Streak']!.round(), '${fmtK(app.disp(app.friendStats(f)['Weekly volume']!))} ${app.unit}']), style: small),
                   ],
                 ),
               ),

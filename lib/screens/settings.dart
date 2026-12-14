@@ -5,6 +5,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../l10n.dart';
 import '../store.dart';
 import '../ui.dart';
 
@@ -28,10 +29,10 @@ class SettingsScreen extends StatelessWidget {
         builder: (c) => AlertDialog(
           content: Text(msg),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancel'))),
             TextButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const Text('Yes', style: TextStyle(color: pink)),
+              child: Text(tr('Yes'), style: TextStyle(color: pink)),
             ),
           ],
         ),
@@ -67,31 +68,42 @@ class SettingsScreen extends StatelessWidget {
         ),
       );
       return Screen(
-        'Settings',
+        tr('Settings'),
         ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
           children: [
-            group('Profile', [
+            group(tr('Profile'), [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: TextFormField(
                   initialValue: app.name,
-                  decoration: const InputDecoration(labelText: 'Display name'),
+                  decoration: InputDecoration(labelText: tr('Display name')),
                   onFieldSubmitted: (v) => {app.name = v.trim().isEmpty ? 'Athlete' : v.trim(), app.save()},
                 ),
               ),
               ListTile(
-                title: const Text('Weekly goal'),
+                title: Text(tr('Weekly goal')),
                 trailing: DropdownButton<int>(
                   value: app.weeklyGoal,
-                  items: [for (var i = 1; i <= 7; i++) DropdownMenuItem(value: i, child: Text('$i workouts'))],
+                  items: [for (var i = 1; i <= 7; i++) DropdownMenuItem(value: i, child: Text(tr('{0} workouts', [i])))],
                   onChanged: (v) => {app.weeklyGoal = v!, app.save()},
                 ),
               ),
             ]),
-            group('Workout', [
+            group(tr('Workout'), [
               ListTile(
-                title: const Text('Units'),
+                title: Text(tr('Language')),
+                trailing: DropdownButton<String>(
+                  value: lang,
+                  items: [for (final e in langs.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+                  onChanged: (v) {
+                    langNote.value = v!;
+                    app.save();
+                  },
+                ),
+              ),
+              ListTile(
+                title: Text(tr('Units')),
                 trailing: SegmentedButton<bool>(
                   segments: const [
                     ButtonSegment(value: false, label: Text('KG')),
@@ -102,7 +114,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               ListTile(
-                title: const Text('Default rest timer'),
+                title: Text(tr('Default rest timer')),
                 trailing: DropdownButton<int>(
                   value: app.restSec,
                   items: [
@@ -111,40 +123,40 @@ class SettingsScreen extends StatelessWidget {
                   onChanged: (v) => {app.restSec = v!, app.save()},
                 ),
               ),
-              sw('Timer sound', 'Beep when rest is over', app.sound, (v) => app.sound = v),
-              sw('Haptics', 'Vibrate on rest end and PRs', app.haptics, (v) => app.haptics = v),
+              sw(tr('Timer sound'), tr('Beep when rest is over'), app.sound, (v) => app.sound = v),
+              sw(tr('Haptics'), tr('Vibrate on rest end and PRs'), app.haptics, (v) => app.haptics = v),
             ], cl),
             group(
-              'Connections',
+              tr('Connections'),
               [
-                sw('Health Connect / Google Fit', 'Coming soon: needs Health Connect setup. Toggle saved only.', app.health, (v) => app.health = v),
-                sw('Smartwatch (Wear OS)', 'Coming soon: companion app not built yet. Toggle saved only.', app.watch, (v) => app.watch = v),
+                sw(tr('Health Connect / Google Fit'), tr('Coming soon: needs Health Connect setup. Toggle saved only.'), app.health, (v) => app.health = v),
+                sw(tr('Smartwatch (Wear OS)'), tr('Coming soon: companion app not built yet. Toggle saved only.'), app.watch, (v) => app.watch = v),
                 ListTile(
                   leading: const Icon(Icons.widgets_rounded, color: lime),
-                  title: const Text('Home screen widget'),
-                  subtitle: Text('Long-press your home screen → Widgets → IRONPULSE', style: small),
+                  title: Text(tr('Home screen widget')),
+                  subtitle: Text(tr('Long-press your home screen → Widgets → IRONPULSE'), style: small),
                   trailing: TextButton(
                     onPressed: () => HomeWidget.requestPinWidget(androidName: 'IronPulseWidget').catchError((_) {}),
-                    child: const Text('ADD'),
+                    child: Text(tr('ADD')),
                   ),
                 ),
               ],
               const [cyan, lime],
             ),
             group(
-              'Data',
+              tr('Data'),
               [
                 ListTile(
                   leading: const Icon(Icons.file_download_rounded, color: cyan),
-                  title: const Text('Export CSV'),
-                  subtitle: Text('All sets, works offline', style: small),
+                  title: Text(tr('Export CSV')),
+                  subtitle: Text(tr('All sets, works offline'), style: small),
                   onTap: () => _export(context),
                 ),
                 ListTile(
                   leading: const Icon(Icons.science_rounded, color: purple),
-                  title: const Text('Load demo data'),
+                  title: Text(tr('Load demo data')),
                   onTap: () async {
-                    if (await _confirm(context, 'Replace everything with demo data?')) {
+                    if (await _confirm(context, tr('Replace everything with demo data?'))) {
                       app.resetAll();
                       app.seedDemo();
                     }
@@ -152,15 +164,15 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 ListTile(
                   leading: const Icon(Icons.delete_forever_rounded, color: pink),
-                  title: const Text('Reset all data', style: TextStyle(color: pink)),
+                  title: Text(tr('Reset all data'), style: TextStyle(color: pink)),
                   onTap: () async {
-                    if (await _confirm(context, 'Delete all workouts, routines, measurements and photos?')) app.resetAll();
+                    if (await _confirm(context, tr('Delete all workouts, routines, measurements and photos?'))) app.resetAll();
                   },
                 ),
               ],
               const [pink, orange],
             ),
-            Center(child: Text('IRONPULSE v1.0 · data stays on your device', style: small)),
+            Center(child: Text(tr('IRONPULSE v1.1 · data stays on your device'), style: small)),
           ],
         ),
       );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../main.dart';
 import '../models.dart';
+import '../l10n.dart';
 import '../store.dart';
 import '../ui.dart';
 import 'library.dart';
@@ -12,7 +13,7 @@ class RoutinesScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: app,
     builder: (context, _) => Screen(
-      'Routines',
+      tr('Routines'),
       ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
         children: [
@@ -20,7 +21,7 @@ class RoutinesScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: NeonButton(
-                  'GENERATE PLAN',
+                  tr('GENERATE PLAN'),
                   icon: Icons.auto_awesome,
                   colors: cl,
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlanGenerator())),
@@ -29,9 +30,9 @@ class RoutinesScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: NeonButton(
-                  'NEW',
+                  tr('NEW'),
                   icon: Icons.add_rounded,
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoutineEditor(Routine(uid(), 'New Routine', [])))),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoutineEditor(Routine(uid(), tr('New Routine'), [])))),
                 ),
               ),
             ],
@@ -40,7 +41,7 @@ class RoutinesScreen extends StatelessWidget {
           if (app.routines.isEmpty)
             Padding(
               padding: const EdgeInsets.all(30),
-              child: Text('No routines yet — generate a plan or build your own.', textAlign: TextAlign.center, style: small),
+              child: Text(tr('No routines yet — generate a plan or build your own.'), textAlign: TextAlign.center, style: small),
             ),
           for (final (i, r) in app.routines.indexed)
             SpringIn(
@@ -53,7 +54,7 @@ class RoutinesScreen extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(child: Text(r.name.toUpperCase(), style: bebas(26))),
-                        if (r == app.nextRoutine) Text('NEXT  ', style: bebas(16, lime)),
+                        if (r == app.nextRoutine) Text('${tr('NEXT')}  ', style: bebas(16, lime)),
                         IconButton(
                           icon: const Icon(Icons.edit_rounded, size: 20),
                           onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoutineEditor(r))),
@@ -70,7 +71,7 @@ class RoutinesScreen extends StatelessWidget {
                     for (final e in r.ex) Text('${e.sets} × ${e.reps}   ${app.ex(e.ex).name}', style: small),
                     const SizedBox(height: 10),
                     NeonButton(
-                      'START',
+                      tr('START'),
                       icon: Icons.play_arrow_rounded,
                       onTap: () {
                         if (app.active == null) app.startWorkout(r);
@@ -108,7 +109,7 @@ class _RoutineEditorState extends State<RoutineEditor> {
 
   @override
   Widget build(BuildContext context) => Screen(
-    'Edit routine',
+    tr('Edit routine'),
     ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -116,7 +117,7 @@ class _RoutineEditorState extends State<RoutineEditor> {
           initialValue: r.name,
           style: bebas(28),
           onChanged: (v) => r.name = v,
-          decoration: const InputDecoration(labelText: 'Name'),
+          decoration: InputDecoration(labelText: tr('Name')),
         ),
         const SizedBox(height: 16),
         for (final e in r.ex)
@@ -138,7 +139,7 @@ class _RoutineEditorState extends State<RoutineEditor> {
             ),
           ),
         NeonButton(
-          'ADD EXERCISE',
+          tr('ADD EXERCISE'),
           icon: Icons.add,
           colors: cl,
           expand: true,
@@ -149,7 +150,7 @@ class _RoutineEditorState extends State<RoutineEditor> {
         ),
         const SizedBox(height: 12),
         NeonButton(
-          'SAVE ROUTINE',
+          tr('SAVE ROUTINE'),
           icon: Icons.check_rounded,
           expand: true,
           onTap: () {
@@ -183,7 +184,7 @@ class _PlanGeneratorState extends State<PlanGenerator> {
       Text(label.toUpperCase(), style: bebas(18, muted)),
       Wrap(
         spacing: 8,
-        children: [for (final o in opts) ChoiceChip(label: Text(o), selected: v == o, onSelected: (_) => f(o))],
+        children: [for (final o in opts) ChoiceChip(label: Text(tr(o)), selected: v == o, onSelected: (_) => f(o))],
       ),
       const SizedBox(height: 12),
     ],
@@ -191,7 +192,7 @@ class _PlanGeneratorState extends State<PlanGenerator> {
 
   @override
   Widget build(BuildContext context) => Screen(
-    'Plan generator',
+    tr('Plan generator'),
     ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -200,15 +201,15 @@ class _PlanGeneratorState extends State<PlanGenerator> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _chips('Goal', ['Strength', 'Muscle', 'Fat loss'], goal, (o) {
+              _chips(tr('Goal'), ['Strength', 'Muscle', 'Fat loss'], goal, (o) {
                 goal = o;
                 _regen();
               }),
-              _chips('Equipment', ['Full gym', 'Dumbbells', 'Bodyweight'], equip, (o) {
+              _chips(tr('Equipment'), ['Full gym', 'Dumbbells', 'Bodyweight'], equip, (o) {
                 equip = o;
                 _regen();
               }),
-              Text('DAYS PER WEEK: $days', style: bebas(18, muted)),
+              Text(tr('DAYS PER WEEK: {0}', [days]), style: bebas(18, muted)),
               Slider(
                 value: days.toDouble(),
                 min: 2,
@@ -222,10 +223,10 @@ class _PlanGeneratorState extends State<PlanGenerator> {
               ),
               Text(
                 days <= 3
-                    ? 'Split: FULL BODY'
+                    ? tr('Split: FULL BODY')
                     : days == 4
-                    ? 'Split: UPPER / LOWER'
-                    : 'Split: PUSH / PULL / LEGS',
+                    ? tr('Split: UPPER / LOWER')
+                    : tr('Split: PUSH / PULL / LEGS'),
                 style: bebas(22, lime),
               ),
             ],
@@ -238,14 +239,14 @@ class _PlanGeneratorState extends State<PlanGenerator> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('DAY ${i + 1} · ${r.name.toUpperCase()}', style: bebas(22, cyan)),
+                  Text('${tr('DAY {0}', [i + 1])} · ${r.name.toUpperCase()}', style: bebas(22, cyan)),
                   for (final e in r.ex) Text('${e.sets} × ${e.reps}   ${app.ex(e.ex).name}', style: small),
                 ],
               ),
             ),
           ),
         NeonButton(
-          'SAVE PLAN',
+          tr('SAVE PLAN'),
           icon: Icons.check_rounded,
           expand: true,
           onTap: () async {
@@ -254,10 +255,10 @@ class _PlanGeneratorState extends State<PlanGenerator> {
                 (await showDialog<bool>(
                       context: context,
                       builder: (c) => AlertDialog(
-                        content: const Text('Replace your current routines with this plan?'),
+                        content: Text(tr('Replace your current routines with this plan?')),
                         actions: [
-                          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Add to them')),
-                          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Replace')),
+                          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Add to them'))),
+                          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Replace'))),
                         ],
                       ),
                     ) ??

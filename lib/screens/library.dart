@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../art.dart';
 import '../exercises.dart';
 import '../models.dart';
+import '../l10n.dart';
 import '../store.dart';
 import '../ui.dart';
 
@@ -26,51 +27,92 @@ class _LibraryScreenState extends State<LibraryScreen> {
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, set) => AlertDialog(
-          title: Text('CUSTOM EXERCISE', style: bebas(28)),
+          title: Text(tr('CUSTOM EXERCISE'), style: bebas(28)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: name,
-                decoration: const InputDecoration(labelText: 'Name'),
+                autofocus: true,
+                onChanged: (_) => set(() {}),
+                decoration: InputDecoration(labelText: tr('Name')),
               ),
+              Builder(builder: (_) {
+                final d = name.text.trim().length < 3 ? null : app.detectExercise(name.text);
+                return d == null
+                    ? const SizedBox(height: 8)
+                    : Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [const Icon(Icons.auto_awesome, color: lime, size: 16), const SizedBox(width: 6), Expanded(child: Text(tr('Detected: {0}', [d.name]), style: const TextStyle(color: lime, fontSize: 12)))]));
+              }),
               const SizedBox(height: 12),
               DropdownButtonFormField(
                 initialValue: mus,
-                decoration: const InputDecoration(labelText: 'Main muscle'),
+                decoration: InputDecoration(labelText: tr('Main muscle')),
                 items: [for (final x in Muscle.values) DropdownMenuItem(value: x, child: Text(x.label))],
                 onChanged: (v) => set(() => mus = v!),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField(
                 initialValue: equip,
-                decoration: const InputDecoration(labelText: 'Equipment'),
-                items: [for (final x in equipNames.values) DropdownMenuItem(value: x, child: Text(x))],
+                decoration: InputDecoration(labelText: tr('Equipment')),
+                items: [for (final x in equipNames.values) DropdownMenuItem(value: x, child: Text(eqName(x)))],
                 onChanged: (v) => set(() => equip = v!),
               ),
             ],
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Create'))],
+          actions: [TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Create')))],
         ),
       ),
     );
-    if (ok == true && name.text.trim().isNotEmpty) setState(() => app.addCustom(name.text.trim(), mus, equip));
+    final text = name.text.trim();
+    if (ok != true || text.isEmpty || !mounted) return;
+    final d = app.detectExercise(text);
+    var useDetected = false;
+    if (d != null) {
+      useDetected = await showDialog<bool>(
+            context: context,
+            builder: (c) => AlertDialog(
+              title: GradText(tr('DID YOU MEAN?'), bebas(30)),
+              content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr('We found this exercise in the library:'), style: small),
+                const SizedBox(height: 10),
+                Center(child: ExerciseDemo(d.pattern, size: 120)),
+                Text(d.name.toUpperCase(), style: bebas(26, cyan)),
+                Text([...d.primary, ...d.secondary].map((m) => m.label).join(' · '), style: small),
+              ]),
+              actionsOverflowDirection: VerticalDirection.up,
+              actionsOverflowButtonSpacing: 6,
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Add "{0}" as custom', [text]))),
+                NeonButton(tr('USE THIS ONE'), onTap: () => Navigator.pop(c, true)),
+              ],
+            ),
+          ) ??
+          false;
+    }
+    final id = useDetected ? d!.id : app.addCustom(text, mus, equip);
+    if (!mounted) return;
+    if (widget.pick) return Navigator.pop(context, id);
+    setState(() {});
+    if (useDetected) Navigator.push(context, MaterialPageRoute(builder: (_) => ExerciseDetail(d!)));
   }
 
   @override
   Widget build(BuildContext context) {
     final list = app.exercises
-        .where((e) => (q.isEmpty || e.name.toLowerCase().contains(q.toLowerCase())) && (m == null || e.primary.contains(m) || e.secondary.contains(m)) && (eq == null || e.equip == eq))
+        .where((e) => (q.isEmpty || e.name.toLowerCase().contains(q.toLowerCase()) || e.nameEn.toLowerCase().contains(q.toLowerCase())) && (m == null || e.primary.contains(m) || e.secondary.contains(m)) && (eq == null || e.equip == eq))
         .toList();
+    // smart search: no plain match → try detection (other languages, typos, abbreviations)
+    final smart = list.isEmpty && q.trim().length >= 3 ? app.detectExercise(q) : null;
+    if (smart != null) list.add(smart);
     return Screen(
-      widget.pick ? 'Add exercise' : 'Exercises',
+      widget.pick ? tr('Add exercise') : tr('Exercises'),
       Column(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: TextField(
               onChanged: (v) => setState(() => q = v),
-              decoration: InputDecoration(hintText: 'Search ${app.exercises.length} exercises', prefixIcon: const Icon(Icons.search_rounded)),
+              decoration: InputDecoration(hintText: tr('Search {0} exercises', [app.exercises.length]), prefixIcon: const Icon(Icons.search_rounded)),
             ),
           ),
           SizedBox(
@@ -96,7 +138,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 for (final x in equipNames.values)
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
-                    child: ChoiceChip(label: Text(x), selected: eq == x, onSelected: (s) => setState(() => eq = s ? x : null)),
+                    child: ChoiceChip(label: Text(eqName(x)), selected: eq == x, onSelected: (s) => setState(() => eq = s ? x : null)),
                   ),
               ],
             ),
@@ -124,7 +166,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(e.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                            Text('${e.primary.map((m) => m.label).join(', ')} · ${e.equip}${e.custom ? ' · custom' : ''}', style: small),
+                            Text('${e.primary.map((m) => m.label).join(', ')} · ${eqName(e.equip)}${e.custom ? ' · ${tr('custom')}' : ''}', style: small),
                           ],
                         ),
                       ),
@@ -141,7 +183,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         onPressed: _addCustom,
         backgroundColor: pink,
         icon: const Icon(Icons.add),
-        label: Text('CUSTOM', style: bebas(18)),
+        label: Text(tr('CUSTOM'), style: bebas(18)),
       ),
     );
   }
@@ -165,7 +207,7 @@ class ExerciseDetail extends StatelessWidget {
               child: Column(
                 children: [
                   Center(child: ExerciseDemo(e.pattern, size: 220)),
-                  Text(e.equip.toUpperCase(), style: bebas(18, muted)),
+                  Text(eqName(e.equip).toUpperCase(), style: bebas(18, muted)),
                 ],
               ),
             ),
@@ -175,7 +217,7 @@ class ExerciseDetail extends StatelessWidget {
             Glass(
               child: Column(
                 children: [
-                  title('Target muscles'),
+                  title(tr('Target muscles')),
                   BodyMap(primary: e.primary.toSet(), secondary: e.secondary.toSet(), height: 280),
                   const SizedBox(height: 8),
                   Wrap(
@@ -196,8 +238,8 @@ class ExerciseDetail extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  title('Form tips', colors: cl),
-                  for (final t in [e.tip, 'Control the lowering phase (2–3 s).', 'Stop 1–2 reps before form breaks down.']) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('•  $t')),
+                  title(tr('Form tips'), colors: cl),
+                  for (final t in [e.tip, tr('Control the lowering phase (2–3 s).'), tr('Stop 1–2 reps before form breaks down.')]) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('•  $t')),
                 ],
               ),
             ),
@@ -209,7 +251,7 @@ class ExerciseDetail extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    title('Estimated 1RM', trailing: Text(app.w(p.last.$2), style: bebas(22, lime))),
+                    title(tr('Estimated 1RM'), trailing: Text(app.w(p.last.$2), style: bebas(22, lime))),
                     areaChart([for (final x in p) app.disp(x.$2)], labels: [for (final x in p) dateStr(x.$1)]),
                   ],
                 ),
@@ -223,11 +265,11 @@ class ExerciseDetail extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    title('Personal records', colors: fire),
+                    title(tr('Personal records'), colors: fire),
                     for (final x in b.entries)
                       ListTile(
                         dense: true,
-                        title: Text(x.key),
+                        title: Text(tr(x.key)),
                         subtitle: Text(dateStr(x.value.date)),
                         trailing: Text(x.value.label, style: bebas(20, gold)),
                       ),

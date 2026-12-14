@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../art.dart';
+import '../l10n.dart';
 import '../store.dart';
 import '../ui.dart';
 import 'body.dart';
+import 'history.dart';
 import 'home.dart';
 import 'library.dart';
 import 'routines.dart';
@@ -40,7 +42,7 @@ class ProfileTab extends StatelessWidget {
         children: [
           Row(
             children: [
-              GradText('PROFILE', bebas(40)),
+              GradText(tr('PROFILE'), bebas(40)),
               const Spacer(),
               IconButton(icon: const Icon(Icons.settings_rounded), onPressed: () => push(context, const SettingsScreen())),
             ],
@@ -54,16 +56,16 @@ class ProfileTab extends StatelessWidget {
                   RankBadge(ri, size: 130),
                   const SizedBox(height: 10),
                   Text(app.name.toUpperCase(), style: bebas(40)),
-                  GradText('${app.rank.name.toUpperCase()} · LEVEL $lvl', bebas(24), colors: rankColors[ri]),
+                  GradText('${tr(app.rank.name).toUpperCase()} · ${tr('LEVEL')} $lvl', bebas(24), colors: rankColors[ri]),
                   const SizedBox(height: 14),
                   const XpBar(badge: false),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      Stat('Total XP', app.xp.toDouble(), compact: true),
-                      Stat('Workouts', app.workouts.length.toDouble(), colors: pp),
-                      Stat('PRs', app.workouts.fold(0, (a, w) => a + w.prs).toDouble(), colors: fire),
+                      Stat(tr('Total XP'), app.xp.toDouble(), compact: true),
+                      Stat(tr('Workouts'), app.workouts.length.toDouble(), colors: pp),
+                      Stat(tr('PRs'), app.workouts.fold(0, (a, w) => a + w.prs).toDouble(), colors: fire),
                     ],
                   ),
                 ],
@@ -75,7 +77,7 @@ class ProfileTab extends StatelessWidget {
             Glass(
               child: Column(
                 children: [
-                  title('Rank ladder'),
+                  title(tr('Rank ladder')),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -84,7 +86,7 @@ class ProfileTab extends StatelessWidget {
                           children: [
                             RankBadge(k, size: 54, locked: lvl < r.minLevel),
                             const SizedBox(height: 4),
-                            Text(r.name.toUpperCase(), style: bebas(15, lvl >= r.minLevel ? Colors.white : muted)),
+                            Text(tr(r.name).toUpperCase(), style: bebas(15, lvl >= r.minLevel ? Colors.white : muted)),
                             Text('LV ${r.minLevel}', style: small.copyWith(fontSize: 9)),
                           ],
                         ),
@@ -101,7 +103,7 @@ class ProfileTab extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  title('Monthly challenges', colors: cl),
+                  title(tr('Monthly challenges'), colors: cl),
                   for (final c in app.challenges)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 14),
@@ -132,7 +134,7 @@ class ProfileTab extends StatelessWidget {
               child: Column(
                 children: [
                   title(
-                    'Achievements',
+                    tr('Achievements'),
                     colors: fire,
                     trailing: Text('${ach.where((a) => a.done).length}/${ach.length}', style: bebas(20, gold)),
                   ),
@@ -170,10 +172,11 @@ class ProfileTab extends StatelessWidget {
             ),
           ),
           for (final (ic, l, w) in [
-            (Icons.list_alt_rounded, 'Routines', const RoutinesScreen() as Widget),
-            (Icons.menu_book_rounded, 'Exercise library', const LibraryScreen()),
-            (Icons.monitor_weight_rounded, 'Body & photos', const BodyScreen()),
-            (Icons.settings_rounded, 'Settings', const SettingsScreen()),
+            (Icons.history_rounded, tr('Workout history'), const HistoryScreen() as Widget),
+            (Icons.list_alt_rounded, tr('Routines'), const RoutinesScreen()),
+            (Icons.menu_book_rounded, tr('Exercise library'), const LibraryScreen()),
+            (Icons.monitor_weight_rounded, tr('Body & photos'), const BodyScreen()),
+            (Icons.settings_rounded, tr('Settings'), const SettingsScreen()),
           ])
             Glass(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

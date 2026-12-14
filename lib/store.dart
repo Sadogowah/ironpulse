@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'exercises.dart';
+import 'l10n.dart';
 import 'models.dart';
 
 DateTime day(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -93,6 +94,7 @@ class AppState extends ChangeNotifier {
     active = j['active'] == null ? null : Workout.fromJson(j['active']);
     final s = j['settings'] as Map? ?? {};
     name = s['name'] ?? name;
+    langNote.value = s['lang'] ?? 'en';
     lb = s['lb'] ?? false;
     sound = s['sound'] ?? true;
     haptics = s['haptics'] ?? true;
@@ -113,7 +115,7 @@ class AppState extends ChangeNotifier {
     'friends': friends.map((e) => e.toJson()).toList(),
     'react': myReactions,
     'active': active?.toJson(),
-    'settings': {'name': name, 'lb': lb, 'sound': sound, 'haptics': haptics, 'health': health, 'watch': watch, 'onboarded': onboarded, 'rest': restSec, 'goal': weeklyGoal, 'rot': rotation},
+    'settings': {'lang': lang, 'name': name, 'lb': lb, 'sound': sound, 'haptics': haptics, 'health': health, 'watch': watch, 'onboarded': onboarded, 'rest': restSec, 'goal': weeklyGoal, 'rot': rotation},
   };
 
   /// Persist + notify listeners.
@@ -129,10 +131,20 @@ class AppState extends ChangeNotifier {
   List<Exercise> get exercises => [...builtinExercises, ...custom];
   Exercise ex(String id) => _ex[id] ?? Exercise(id, id, 'Other', const [Muscle.chest], const [], 'push', '');
 
-  void addCustom(String name, Muscle m, String equip) {
-    custom.add(Exercise('custom-${uid()}', name, equip, [m], const [], 'push', 'Your custom exercise.', custom: true));
+  String addCustom(String name, Muscle m, String equip) {
+    final e = Exercise('custom-${uid()}', name, equip, [m], const [], 'push', 'Your custom exercise.', custom: true);
+    custom.add(e);
     _rebuildEx();
     save();
+    return e.id;
+  }
+
+  /// Best built-in match for free text in any supported language.
+  Exercise? detectExercise(String text) {
+    final d = detect(text);
+    if (d == null) return null;
+    final c = builtinExercises.where((e) => e.base == d.$1).toList();
+    return c.firstWhere((e) => e.equip == d.$2, orElse: () => c.first);
   }
 
   // ---------- units ----------
@@ -210,12 +222,12 @@ class AppState extends ChangeNotifier {
     final prev = previous(exId);
     if (prev == null) return null;
     final top = prev.reduce((a, b) => a.kg > b.kg || (a.kg == b.kg && a.reps > b.reps) ? a : b);
-    if (top.kg <= 0) return 'Last time ${top.reps} reps → go for ${top.reps + 1} today';
+    if (top.kg <= 0) return tr('Last time {0} reps → go for {1} today', [top.reps, top.reps + 1]);
     final inc = lb ? (ex(exId).lower ? 10 : 5) / 2.20462 : (ex(exId).lower ? 5.0 : 2.5);
-    final last = 'Last time ${w(top.kg)} × ${top.reps}';
-    if ((top.rpe ?? 8) >= 9.5) return '$last (RPE ${num(top.rpe!)}) → repeat it with cleaner reps';
-    if (top.reps >= 6 && (top.rpe ?? 8) <= 8.5) return '$last → try ${w(top.kg + inc)} × ${top.reps} today';
-    return '$last → try ${w(top.kg)} × ${top.reps + 1} today';
+    final last = '${w(top.kg)} × ${top.reps}';
+    if ((top.rpe ?? 8) >= 9.5) return tr('Last time {0} (RPE {1}) → repeat it with cleaner reps', [last, num(top.rpe!)]);
+    if (top.reps >= 6 && (top.rpe ?? 8) <= 8.5) return tr('Last time {0} → try {1} today', [last, '${w(top.kg + inc)} × ${top.reps}']);
+    return tr('Last time {0} → try {1} today', [last, '${w(top.kg)} × ${top.reps + 1}']);
   }
 
   bool plateau(String exId) {
@@ -233,7 +245,7 @@ class AppState extends ChangeNotifier {
     'Add one extra hard set per week for this muscle.',
   ];
 
-  String plateauTip(String exId) => plateauTips[exId.hashCode.abs() % plateauTips.length];
+  String plateauTip(String exId) => tr(plateauTips[exId.hashCode.abs() % plateauTips.length]);
 
   int get hardWeeks {
     var n = 0;
@@ -250,10 +262,10 @@ class AppState extends ChangeNotifier {
     final tips = <String>[];
     final stuck = performed().take(8).where(plateau).toList();
     if (hardWeeks >= 6 || stuck.length >= 3) {
-      tips.add('DELOAD WEEK: ${hardWeeks >= 6 ? "$hardWeeks hard weeks in a row" : "${stuck.length} lifts stalled"}. Cut weight ~40% and sets by half this week, then come back stronger.');
+      tips.add(tr('DELOAD WEEK: {0}. Cut weight ~40% and sets by half this week, then come back stronger.', [hardWeeks >= 6 ? tr('{0} hard weeks in a row', [hardWeeks]) : tr('{0} lifts stalled', [stuck.length])]));
     }
     for (final id in stuck.take(2)) {
-      tips.add('PLATEAU on ${ex(id).name}. ${plateauTip(id)}');
+      tips.add(tr('PLATEAU on {0}. {1}', [ex(id).name, plateauTip(id)]));
     }
     return tips;
   }
@@ -341,20 +353,20 @@ class AppState extends ChangeNotifier {
   List<Achievement> get achievements {
     final n = workouts.length, prs = workouts.fold(0, (a, w) => a + w.prs);
     return [
-      Achievement('First Rep', 'Finish your first workout', Icons.flag_rounded, n >= 1),
-      Achievement('Regular', '10 workouts', Icons.event_repeat_rounded, n >= 10),
-      Achievement('Grinder', '50 workouts', Icons.fitness_center_rounded, n >= 50),
-      Achievement('Centurion', '100 workouts', Icons.military_tech_rounded, n >= 100),
-      Achievement('100kg Bench Club', 'Bench 100 kg', Icons.workspace_premium_rounded, best1rm('bench-press') >= 100),
-      Achievement('140kg Squat Club', 'Squat 140 kg', Icons.workspace_premium_rounded, best1rm('back-squat') >= 140),
-      Achievement('180kg Deadlift Club', 'Deadlift 180 kg', Icons.workspace_premium_rounded, best1rm('deadlift') >= 180),
-      Achievement('On Fire', '7-day streak', Icons.local_fire_department_rounded, bestStreak >= 7),
-      Achievement('30-Day Streak', 'Keep it alive for 30 days', Icons.whatshot_rounded, bestStreak >= 30),
-      Achievement('PR Hunter', 'Hit 10 personal records', Icons.emoji_events_rounded, prs >= 10),
-      Achievement('Ten Tonner', '10,000 kg in one workout', Icons.scale_rounded, workouts.any((w) => w.volume >= 10000)),
-      Achievement('Early Bird', 'Train before 7 AM', Icons.wb_twilight_rounded, workouts.any((w) => w.start.hour < 7)),
-      Achievement('Night Owl', 'Train after 10 PM', Icons.nightlight_round, workouts.any((w) => w.start.hour >= 22)),
-      Achievement('Locked In', '5 workouts in one week', Icons.lock_clock_rounded, () {
+      Achievement(tr('First Rep'), tr('Finish your first workout'), Icons.flag_rounded, n >= 1),
+      Achievement(tr('Regular'), tr('{0} workouts done', [10]), Icons.event_repeat_rounded, n >= 10),
+      Achievement(tr('Grinder'), tr('{0} workouts done', [50]), Icons.fitness_center_rounded, n >= 50),
+      Achievement(tr('Centurion'), tr('{0} workouts done', [100]), Icons.military_tech_rounded, n >= 100),
+      Achievement(tr('100kg Bench Club'), tr('Bench 100 kg'), Icons.workspace_premium_rounded, best1rm('bench-press') >= 100),
+      Achievement(tr('140kg Squat Club'), tr('Squat 140 kg'), Icons.workspace_premium_rounded, best1rm('back-squat') >= 140),
+      Achievement(tr('180kg Deadlift Club'), tr('Deadlift 180 kg'), Icons.workspace_premium_rounded, best1rm('deadlift') >= 180),
+      Achievement(tr('On Fire'), tr('7-day streak'), Icons.local_fire_department_rounded, bestStreak >= 7),
+      Achievement(tr('30-Day Streak'), tr('Keep it alive for 30 days'), Icons.whatshot_rounded, bestStreak >= 30),
+      Achievement(tr('PR Hunter'), tr('Hit 10 personal records'), Icons.emoji_events_rounded, prs >= 10),
+      Achievement(tr('Ten Tonner'), tr('10,000 kg in one workout'), Icons.scale_rounded, workouts.any((w) => w.volume >= 10000)),
+      Achievement(tr('Early Bird'), tr('Train before 7 AM'), Icons.wb_twilight_rounded, workouts.any((w) => w.start.hour < 7)),
+      Achievement(tr('Night Owl'), tr('Train after 10 PM'), Icons.nightlight_round, workouts.any((w) => w.start.hour >= 22)),
+      Achievement(tr('Locked In'), tr('5 workouts in one week'), Icons.lock_clock_rounded, () {
         final c = <DateTime, int>{};
         for (final w in workouts) {
           c[weekStart(w.start)] = (c[weekStart(w.start)] ?? 0) + 1;
@@ -370,12 +382,12 @@ class AppState extends ChangeNotifier {
     final vol = ws.fold(0.0, (a, w) => a + w.volume), sets = ws.fold(0, (a, w) => a + w.sets).toDouble();
     final days = ws.map((w) => day(w.start)).toSet().length.toDouble(), prs = ws.fold(0, (a, w) => a + w.prs).toDouble();
     final all = [
-      Challenge('Move ${num(disp(50000))} ${unit.toUpperCase()}', disp(50000), disp(vol), unit, 300),
-      Challenge('Train 12 days', 12, days, 'days', 250),
-      Challenge('Hit 3 PRs', 3, prs, 'PRs', 200),
-      Challenge('Complete 200 sets', 200, sets, 'sets', 250),
-      Challenge('Move ${num(disp(80000))} ${unit.toUpperCase()}', disp(80000), disp(vol), unit, 400),
-      Challenge('Train 16 days', 16, days, 'days', 350),
+      Challenge(tr('Move {0} {1}', [num(disp(50000)), unit.toUpperCase()]), disp(50000), disp(vol), unit, 300),
+      Challenge(tr('Train {0} days', [12]), 12, days, 'days', 250),
+      Challenge(tr('Hit {0} PRs', [3]), 3, prs, 'PRs', 200),
+      Challenge(tr('Complete {0} sets', [200]), 200, sets, 'sets', 250),
+      Challenge(tr('Move {0} {1}', [num(disp(80000)), unit.toUpperCase()]), disp(80000), disp(vol), unit, 400),
+      Challenge(tr('Train {0} days', [16]), 16, days, 'days', 350),
     ];
     return [for (var i = 0; i < 3; i++) all[(now.month + i * 2) % all.length]];
   }
@@ -466,7 +478,7 @@ class AppState extends ChangeNotifier {
       for (var i = 0; i < days; i++)
         () {
           final s = split[i % split.length], letter = String.fromCharCode(65 + i ~/ split.length);
-          return Routine(uid() + i.toString(), '$tag · $s $letter', [for (final (j, m) in templates[s]!.indexed) RtEx(pick(m), j < 2 ? sets : max(3, sets - 1), j < 2 ? reps : reps + 2)]);
+          return Routine(uid() + i.toString(), '$tag · ${tr(s)} $letter', [for (final (j, m) in templates[s]!.indexed) RtEx(pick(m), j < 2 ? sets : max(3, sets - 1), j < 2 ? reps : reps + 2)]);
         }(),
     ];
   }
@@ -508,7 +520,7 @@ class AppState extends ChangeNotifier {
   };
 
   List<FeedItem> get feed {
-    const names = ['Push Day', 'Leg Day 🦵', 'Pull Power', 'Upper Pump', 'Full Body Blast', 'Arms & Abs'];
+    final names = [for (final n in const ['Push Day', 'Leg Day 🦵', 'Pull Power', 'Upper Pump', 'Full Body Blast', 'Arms & Abs']) tr(n)];
     const lifts = ['Bench Press', 'Back Squat', 'Deadlift', 'Overhead Press', 'Pull-Up', 'Hip Thrust'];
     final now = DateTime.now(), out = <FeedItem>[];
     for (final f in friends) {

@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../art.dart';
 import '../main.dart';
+import '../l10n.dart';
 import '../store.dart';
 import '../ui.dart';
 import 'body.dart';
+import 'history.dart';
+import 'stats.dart';
 import 'library.dart';
 import 'profile.dart';
 import 'routines.dart';
@@ -29,7 +32,7 @@ class XpBar extends StatelessWidget {
                 children: [
                   GradText('LVL $lvl', bebas(28), colors: rankColors[ri]),
                   const SizedBox(width: 8),
-                  Text(app.rank.name.toUpperCase(), style: bebas(20, muted)),
+                  Text(tr(app.rank.name).toUpperCase(), style: bebas(20, muted)),
                   const Spacer(),
                   Text('$x / $need XP', style: small),
                 ],
@@ -66,10 +69,10 @@ class HomeTab extends StatelessWidget {
                     children: [
                       Text(
                         h < 12
-                            ? 'GOOD MORNING'
+                            ? tr('GOOD MORNING')
                             : h < 18
-                            ? 'GOOD AFTERNOON'
-                            : 'GOOD EVENING',
+                            ? tr('GOOD AFTERNOON')
+                            : tr('GOOD EVENING'),
                         style: small.copyWith(letterSpacing: 2),
                       ),
                       GradText(app.name.toUpperCase(), bebas(44)),
@@ -86,7 +89,7 @@ class HomeTab extends StatelessWidget {
                       Column(
                         children: [
                           Roll(app.streak.toDouble(), bebas(30)),
-                          Text('DAY STREAK', style: small.copyWith(fontSize: 9)),
+                          Text(tr('DAY STREAK'), style: small.copyWith(fontSize: 9)),
                         ],
                       ),
                     ],
@@ -106,7 +109,7 @@ class HomeTab extends StatelessWidget {
                     glow: cyan,
                     child: Column(
                       children: [
-                        Text('THIS WEEK', style: bebas(18, muted)),
+                        Text(tr('THIS WEEK'), style: bebas(18, muted)),
                         const SizedBox(height: 10),
                         Ring(
                           app.thisWeek / app.weeklyGoal,
@@ -116,7 +119,7 @@ class HomeTab extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Roll(app.thisWeek.toDouble(), bebas(42)),
-                              Text('OF ${app.weeklyGoal}', style: small),
+                              Text(tr('OF {0}', [app.weeklyGoal]), style: small),
                             ],
                           ),
                         ),
@@ -131,14 +134,14 @@ class HomeTab extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('NEXT UP', style: bebas(18, muted)),
+                        Text(tr('NEXT UP'), style: bebas(18, muted)),
                         const SizedBox(height: 6),
-                        Text((next?.name ?? 'Freestyle').toUpperCase(), style: bebas(26), maxLines: 2),
+                        Text((next?.name ?? tr('Freestyle')).toUpperCase(), style: bebas(26), maxLines: 2),
                         const SizedBox(height: 4),
-                        Text(next == null ? 'Build your own session' : '${next.ex.length} exercises · ~${next.ex.fold(0, (a, e) => a + e.sets) * 3} min', style: small),
+                        Text(next == null ? tr('Build your own session') : tr('{0} exercises · ~{1} min', [next.ex.length, next.ex.fold(0, (a, e) => a + e.sets) * 3]), style: small),
                         const SizedBox(height: 14),
                         NeonButton(
-                          app.active == null ? 'START' : 'RESUME',
+                          app.active == null ? tr('START') : tr('RESUME'),
                           icon: Icons.play_arrow_rounded,
                           expand: true,
                           onTap: () {
@@ -173,13 +176,13 @@ class HomeTab extends StatelessWidget {
             Glass(
               child: Column(
                 children: [
-                  title('Muscle heat · this week'),
-                  BodyMap(heat: heatMap, height: 320, info: (m) => '${app.num(sets[m]!)} SETS'),
+                  title(tr('Muscle heat · this week')),
+                  BodyMap(heat: heatMap, height: 320, info: (m) => tr('{0} SETS', [app.num(sets[m]!)])),
                   const SizedBox(height: 8),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('COLD ', style: small),
+                      Text('${tr('COLD')} ', style: small),
                       Container(
                         width: 140,
                         height: 6,
@@ -188,7 +191,7 @@ class HomeTab extends StatelessWidget {
                           gradient: LinearGradient(colors: [for (var t = 0.0; t <= 1; t += .2) heat(t)]),
                         ),
                       ),
-                      Text(' ON FIRE', style: small),
+                      Text(' ${tr('ON FIRE')}', style: small),
                     ],
                   ),
                 ],
@@ -205,10 +208,12 @@ class HomeTab extends StatelessWidget {
               crossAxisSpacing: 12,
               children: [
                 for (final (ic, l, c, w) in [
-                  (Icons.list_alt_rounded, 'ROUTINES', pink, const RoutinesScreen() as Widget),
-                  (Icons.menu_book_rounded, 'EXERCISES', cyan, const LibraryScreen()),
-                  (Icons.monitor_weight_rounded, 'BODY & PHOTOS', lime, const BodyScreen()),
-                  (Icons.auto_awesome_rounded, 'PLAN GENERATOR', purple, const PlanGenerator()),
+                  (Icons.list_alt_rounded, tr('ROUTINES'), pink, const RoutinesScreen() as Widget),
+                  (Icons.menu_book_rounded, tr('EXERCISES'), cyan, const LibraryScreen()),
+                  (Icons.monitor_weight_rounded, tr('BODY & PHOTOS'), lime, const BodyScreen()),
+                  (Icons.auto_awesome_rounded, tr('PLAN GENERATOR'), purple, const PlanGenerator()),
+                  (Icons.history_rounded, tr('HISTORY'), gold, const HistoryScreen()),
+                  (Icons.emoji_events_rounded, tr('PR BOARD'), orange, const PRBoardScreen()),
                 ])
                   Glass(
                     glow: c,
@@ -231,7 +236,7 @@ class HomeTab extends StatelessWidget {
               glow: lime,
               child: Column(
                 children: [
-                  title('Training days', colors: cl),
+                  title(tr('Training days'), colors: cl),
                   CalendarHeat(app.calendar),
                 ],
               ),
