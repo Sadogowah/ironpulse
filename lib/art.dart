@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import 'models.dart';
 import 'ui.dart';
 
@@ -7,15 +9,29 @@ import 'ui.dart';
 // (muscle, dx from centre, cy, rx, ry, rotation) in a 200×400 box; mirrored left/right when dx > 0.
 typedef _Reg = (Muscle, double, double, double, double, double);
 const List<_Reg> _front = [
-  (Muscle.traps, 15, 64, 10, 5, .4), (Muscle.chest, 19, 90, 18, 12, 0), (Muscle.shoulders, 40, 80, 11, 13, 0),
-  (Muscle.biceps, 49, 115, 8, 17, -.12), (Muscle.forearms, 56, 162, 7, 19, -.12),
-  (Muscle.abs, 8, 114, 7, 8, 0), (Muscle.abs, 8, 132, 7, 8, 0), (Muscle.abs, 8, 150, 7, 8, 0), (Muscle.obliques, 25, 138, 7, 20, .1),
-  (Muscle.quads, 17, 248, 13, 38, .03), (Muscle.calves, 18, 325, 8, 24, 0),
+  (Muscle.traps, 15, 64, 10, 5, .4),
+  (Muscle.chest, 19, 90, 18, 12, 0),
+  (Muscle.shoulders, 40, 80, 11, 13, 0),
+  (Muscle.biceps, 49, 115, 8, 17, -.12),
+  (Muscle.forearms, 56, 162, 7, 19, -.12),
+  (Muscle.abs, 8, 114, 7, 8, 0),
+  (Muscle.abs, 8, 132, 7, 8, 0),
+  (Muscle.abs, 8, 150, 7, 8, 0),
+  (Muscle.obliques, 25, 138, 7, 20, .1),
+  (Muscle.quads, 17, 248, 13, 38, .03),
+  (Muscle.calves, 18, 325, 8, 24, 0),
 ];
 const List<_Reg> _back = [
-  (Muscle.traps, 0, 80, 22, 20, 0), (Muscle.shoulders, 40, 82, 11, 12, 0), (Muscle.midBack, 11, 108, 9, 13, 0), (Muscle.lats, 27, 122, 12, 27, .15),
-  (Muscle.lowerBack, 8, 160, 8, 15, 0), (Muscle.triceps, 49, 116, 8, 17, -.12), (Muscle.forearms, 56, 162, 7, 19, -.12),
-  (Muscle.glutes, 17, 200, 16, 17, 0), (Muscle.hamstrings, 17, 258, 12, 34, .03), (Muscle.calves, 18, 325, 10, 24, 0),
+  (Muscle.traps, 0, 80, 22, 20, 0),
+  (Muscle.shoulders, 40, 82, 11, 12, 0),
+  (Muscle.midBack, 11, 108, 9, 13, 0),
+  (Muscle.lats, 27, 122, 12, 27, .15),
+  (Muscle.lowerBack, 8, 160, 8, 15, 0),
+  (Muscle.triceps, 49, 116, 8, 17, -.12),
+  (Muscle.forearms, 56, 162, 7, 19, -.12),
+  (Muscle.glutes, 17, 200, 16, 17, 0),
+  (Muscle.hamstrings, 17, 258, 12, 34, .03),
+  (Muscle.calves, 18, 325, 10, 24, 0),
 ];
 
 class BodyMap extends StatefulWidget {
@@ -61,57 +77,63 @@ class _BodyMapState extends State<BodyMap> with TickerProviderStateMixin {
   }
 
   Widget _toggle(String t, bool b) => GestureDetector(
-        onTap: () => b ? flip.forward() : flip.reverse(),
-        child: AnimatedBuilder(
-          animation: flip,
-          builder: (_, _) => Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), gradient: back == b ? const LinearGradient(colors: pp) : null, color: faint),
-            child: Text(t, style: bebas(16)),
-          ),
+    onTap: () => b ? flip.forward() : flip.reverse(),
+    child: AnimatedBuilder(
+      animation: flip,
+      builder: (_, _) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: back == b ? const LinearGradient(colors: pp) : null,
+          color: faint,
         ),
-      );
+        child: Text(t, style: bebas(16)),
+      ),
+    ),
+  );
 
   @override
-  Widget build(BuildContext context) => Column(children: [
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [_toggle('FRONT', false), const SizedBox(width: 8), _toggle('BACK', true)]),
-        const SizedBox(height: 8),
-        GestureDetector(
-          onTapUp: (d) => _tap(d.localPosition),
-          onHorizontalDragUpdate: (d) => setState(() => tilt = (tilt + d.delta.dx / 150).clamp(-.7, .7)),
-          onHorizontalDragEnd: (d) {
-            if (tilt.abs() > .5) back ? flip.reverse() : flip.forward();
-            setState(() => tilt = 0);
-          },
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: tilt),
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOutBack,
-            builder: (_, t, _) => AnimatedBuilder(
-              animation: Listenable.merge([flip, pulse]),
-              builder: (_, _) {
-                final a = Curves.easeInOutCubic.transform(flip.value) * pi;
-                final m = Matrix4.identity()
-                  ..setEntry(3, 2, .0016)
-                  ..rotateX(-.08)
-                  ..rotateY(a + t);
-                if (a > pi / 2) m.scaleByDouble(-1, 1, 1, 1);
-                return Transform(
-                  alignment: Alignment.center,
-                  transform: m,
-                  child: CustomPaint(size: Size(widget.height / 2, widget.height), painter: _BodyP(widget, a > pi / 2, pulse.value, sel)),
-                );
-              },
-            ),
+  Widget build(BuildContext context) => Column(
+    children: [
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [_toggle('FRONT', false), const SizedBox(width: 8), _toggle('BACK', true)]),
+      const SizedBox(height: 8),
+      GestureDetector(
+        onTapUp: (d) => _tap(d.localPosition),
+        onHorizontalDragUpdate: (d) => setState(() => tilt = (tilt + d.delta.dx / 150).clamp(-.7, .7)),
+        onHorizontalDragEnd: (d) {
+          if (tilt.abs() > .5) back ? flip.reverse() : flip.forward();
+          setState(() => tilt = 0);
+        },
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: tilt),
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutBack,
+          builder: (_, t, _) => AnimatedBuilder(
+            animation: Listenable.merge([flip, pulse]),
+            builder: (_, _) {
+              final a = Curves.easeInOutCubic.transform(flip.value) * pi;
+              final m = Matrix4.identity()
+                ..setEntry(3, 2, .0016)
+                ..rotateX(-.08)
+                ..rotateY(a + t);
+              if (a > pi / 2) m.scaleByDouble(-1, 1, 1, 1);
+              return Transform(
+                alignment: Alignment.center,
+                transform: m,
+                child: CustomPaint(size: Size(widget.height / 2, widget.height), painter: _BodyP(widget, a > pi / 2, pulse.value, sel)),
+              );
+            },
           ),
         ),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
-          child: sel == null
-              ? Text('Tap a muscle · swipe to rotate', key: const ValueKey(0), style: small)
-              : Text('${sel!.label.toUpperCase()}${widget.info == null ? '' : '  ·  ${widget.info!(sel!)}'}', key: ValueKey(sel), style: bebas(20, lime)),
-        ),
-      ]);
+      ),
+      AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        child: sel == null
+            ? Text('Tap a muscle · swipe to rotate', key: const ValueKey(0), style: small)
+            : Text('${sel!.label.toUpperCase()}${widget.info == null ? '' : '  ·  ${widget.info!(sel!)}'}', key: ValueKey(sel), style: bebas(20, lime)),
+      ),
+    ],
+  );
 }
 
 class _BodyP extends CustomPainter {
@@ -129,14 +151,21 @@ class _BodyP extends CustomPainter {
     final edge = Paint()
       ..color = cyan.withValues(alpha: .25)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
+      ..strokeWidth = 1.5;
     void limb(List<Offset> pts, double wd) {
       final path = Path()..moveTo(pts[0].dx, pts[0].dy);
       for (final p in pts.skip(1)) {
         path.lineTo(p.dx, p.dy);
       }
-      for (final p in [edge..strokeWidth = wd + 3, Paint()..shader = skin.shader..style = PaintingStyle.stroke..strokeWidth = wd..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round]) {
+      for (final p in [
+        edge..strokeWidth = wd + 3,
+        Paint()
+          ..shader = skin.shader
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = wd
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      ]) {
         canvas.drawPath(path, p..strokeCap = StrokeCap.round);
       }
     }
@@ -159,8 +188,16 @@ class _BodyP extends CustomPainter {
       double t;
       Color c;
       if (w.primary.isNotEmpty || w.secondary.isNotEmpty) {
-        t = w.primary.contains(m) ? .7 + .3 * pulse : w.secondary.contains(m) ? .45 : 0;
-        c = w.primary.contains(m) ? pink : w.secondary.contains(m) ? cyan : const Color(0xFF2A2A3C);
+        t = w.primary.contains(m)
+            ? .7 + .3 * pulse
+            : w.secondary.contains(m)
+            ? .45
+            : 0;
+        c = w.primary.contains(m)
+            ? pink
+            : w.secondary.contains(m)
+            ? cyan
+            : const Color(0xFF2A2A3C);
       } else {
         t = w.heat[m] ?? 0;
         c = heat(t);
@@ -174,9 +211,35 @@ class _BodyP extends CustomPainter {
         canvas.translate(100 + s * r.$2, r.$3);
         canvas.rotate(s * r.$6);
         final rect = Rect.fromCenter(center: Offset.zero, width: r.$4 * 2, height: r.$5 * 2);
-        if (t > .05) canvas.drawOval(rect.inflate(3), Paint()..color = c.withValues(alpha: .6 * t)..maskFilter = MaskFilter.blur(BlurStyle.normal, 6 + 6 * t));
-        canvas.drawOval(rect, Paint()..shader = RadialGradient(colors: [Color.lerp(c, Colors.white, .25)!, c.withValues(alpha: t > .05 ? .85 : .5)]).createShader(rect));
-        canvas.drawOval(rect, Paint()..style = PaintingStyle.stroke..strokeWidth = .8..color = Colors.black.withValues(alpha: .35));
+        if (t > .05)
+          canvas.drawOval(
+            rect.inflate(5),
+            Paint()
+              ..shader = RadialGradient(
+                colors: [
+                  c.withValues(alpha: .55 * t),
+                  c.withValues(alpha: 0),
+                ],
+                stops: const [.6, 1],
+              ).createShader(rect.inflate(5)),
+          );
+        canvas.drawOval(
+          rect,
+          Paint()
+            ..shader = RadialGradient(
+              colors: [
+                Color.lerp(c, Colors.white, .25)!,
+                c.withValues(alpha: t > .05 ? .85 : .5),
+              ],
+            ).createShader(rect),
+        );
+        canvas.drawOval(
+          rect,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = .8
+            ..color = Colors.black.withValues(alpha: .35),
+        );
         canvas.restore();
       }
     }
@@ -190,17 +253,50 @@ class _BodyP extends CustomPainter {
 // joints: head, shoulder, elbow, hand, hip, knee, foot — side view, 0..1 box. Each pattern: [start pose, end pose].
 const _stand = [.5, .1, .5, .2, .5, .36, .5, .5, .5, .55, .5, .75, .5, .95];
 const Map<String, List<List<double>>> _poses = {
-  'squat': [[.5, .1, .5, .2, .42, .27, .48, .21, .5, .55, .5, .75, .5, .95], [.6, .33, .57, .43, .49, .5, .55, .44, .38, .66, .64, .72, .5, .95]],
-  'hinge': [_stand, [.8, .42, .72, .46, .72, .62, .72, .78, .42, .52, .48, .73, .5, .95]],
-  'push': [[.82, .66, .68, .7, .68, .5, .68, .3, .32, .7, .16, .6, .08, .86], [.82, .66, .68, .7, .56, .78, .68, .62, .32, .7, .16, .6, .08, .86]],
-  'press': [[.5, .1, .5, .2, .4, .23, .5, .15, .5, .55, .5, .75, .5, .95], [.5, .1, .5, .2, .5, .06, .5, -.08, .5, .55, .5, .75, .5, .95]],
-  'vpull': [[.5, .14, .5, .24, .5, .1, .5, -.04, .5, .58, .52, .77, .5, .95], [.5, .04, .5, .14, .38, .22, .5, .04, .5, .48, .52, .67, .5, .85]],
-  'hpull': [[.74, .34, .66, .38, .66, .55, .66, .7, .4, .55, .48, .74, .45, .95], [.74, .34, .66, .38, .52, .44, .62, .52, .4, .55, .48, .74, .45, .95]],
-  'curl': [_stand, [.5, .1, .5, .2, .5, .36, .62, .25, .5, .55, .5, .75, .5, .95]],
-  'ext': [[.5, .1, .5, .2, .52, .36, .62, .25, .5, .55, .5, .75, .5, .95], [.5, .1, .5, .2, .52, .36, .54, .52, .5, .55, .5, .75, .5, .95]],
-  'raise': [_stand, [.5, .1, .5, .2, .64, .22, .78, .2, .5, .55, .5, .75, .5, .95]],
-  'core': [[.86, .78, .74, .8, .78, .7, .84, .76, .45, .82, .3, .62, .18, .84], [.74, .56, .66, .64, .72, .56, .76, .56, .45, .82, .3, .62, .18, .84]],
-  'calf': [_stand, [.5, .04, .5, .14, .5, .3, .5, .44, .5, .49, .5, .69, .5, .95]],
+  'squat': [
+    [.5, .1, .5, .2, .42, .27, .48, .21, .5, .55, .5, .75, .5, .95],
+    [.6, .33, .57, .43, .49, .5, .55, .44, .38, .66, .64, .72, .5, .95],
+  ],
+  'hinge': [
+    _stand,
+    [.8, .42, .72, .46, .72, .62, .72, .78, .42, .52, .48, .73, .5, .95],
+  ],
+  'push': [
+    [.82, .66, .68, .7, .68, .5, .68, .3, .32, .7, .16, .6, .08, .86],
+    [.82, .66, .68, .7, .56, .78, .68, .62, .32, .7, .16, .6, .08, .86],
+  ],
+  'press': [
+    [.5, .1, .5, .2, .4, .23, .5, .15, .5, .55, .5, .75, .5, .95],
+    [.5, .1, .5, .2, .5, .06, .5, -.08, .5, .55, .5, .75, .5, .95],
+  ],
+  'vpull': [
+    [.5, .14, .5, .24, .5, .1, .5, -.04, .5, .58, .52, .77, .5, .95],
+    [.5, .04, .5, .14, .38, .22, .5, .04, .5, .48, .52, .67, .5, .85],
+  ],
+  'hpull': [
+    [.74, .34, .66, .38, .66, .55, .66, .7, .4, .55, .48, .74, .45, .95],
+    [.74, .34, .66, .38, .52, .44, .62, .52, .4, .55, .48, .74, .45, .95],
+  ],
+  'curl': [
+    _stand,
+    [.5, .1, .5, .2, .5, .36, .62, .25, .5, .55, .5, .75, .5, .95],
+  ],
+  'ext': [
+    [.5, .1, .5, .2, .52, .36, .62, .25, .5, .55, .5, .75, .5, .95],
+    [.5, .1, .5, .2, .52, .36, .54, .52, .5, .55, .5, .75, .5, .95],
+  ],
+  'raise': [
+    _stand,
+    [.5, .1, .5, .2, .64, .22, .78, .2, .5, .55, .5, .75, .5, .95],
+  ],
+  'core': [
+    [.86, .78, .74, .8, .78, .7, .84, .76, .45, .82, .3, .62, .18, .84],
+    [.74, .56, .66, .64, .72, .56, .76, .56, .45, .82, .3, .62, .18, .84],
+  ],
+  'calf': [
+    _stand,
+    [.5, .04, .5, .14, .5, .3, .5, .44, .5, .49, .5, .69, .5, .95],
+  ],
 };
 
 class ExerciseDemo extends StatefulWidget {
@@ -221,9 +317,9 @@ class _ExerciseDemoState extends State<ExerciseDemo> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: c,
-        builder: (_, _) => CustomPaint(size: Size.square(widget.size), painter: _Stick(_poses[widget.pattern] ?? _poses['curl']!, Curves.easeInOutSine.transform(c.value))),
-      );
+    animation: c,
+    builder: (_, _) => CustomPaint(size: Size.square(widget.size), painter: _Stick(_poses[widget.pattern] ?? _poses['curl']!, Curves.easeInOutSine.transform(c.value))),
+  );
 }
 
 class _Stick extends CustomPainter {
@@ -233,19 +329,25 @@ class _Stick extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final j = [for (var i = 0; i < 7; i++) Offset((p[0][i * 2] + (p[1][i * 2] - p[0][i * 2]) * t) * s.width, (.1 + (p[0][i * 2 + 1] + (p[1][i * 2 + 1] - p[0][i * 2 + 1]) * t) * .8) * s.height)];
-    canvas.drawLine(Offset(0, s.height * .87), Offset(s.width, s.height * .87), Paint()..color = faint..strokeWidth = 2);
+    canvas.drawLine(
+      Offset(0, s.height * .87),
+      Offset(s.width, s.height * .87),
+      Paint()
+        ..color = faint
+        ..strokeWidth = 2,
+    );
     for (final glow in [true, false]) {
       final pt = Paint()
         ..strokeWidth = glow ? 14 : 7
         ..strokeCap = StrokeCap.round
         ..shader = const LinearGradient(colors: [cyan, lime]).createShader(Offset.zero & s)
-        ..maskFilter = glow ? const MaskFilter.blur(BlurStyle.normal, 8) : null;
+        ..color = glow ? Colors.white.withValues(alpha: .12) : Colors.white;
+      if (glow) pt.shader = null;
       for (final (a, b) in [(1, 4), (1, 2), (2, 3), (4, 5), (5, 6)]) {
         canvas.drawLine(j[a], j[b], pt);
       }
       canvas.drawCircle(j[0], s.width * .06, pt..style = PaintingStyle.fill);
     }
-    canvas.drawCircle(j[3], 9, Paint()..color = pink..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
     canvas.drawCircle(j[3], 6, Paint()..color = pink);
   }
 
@@ -275,7 +377,13 @@ class RankBadge extends StatelessWidget {
       dimension: size,
       child: CustomPaint(
         painter: _BadgeP(rank, c, locked),
-        child: Center(child: Icon(locked ? Icons.lock_rounded : _rankIcons[rank], color: Colors.white.withValues(alpha: locked ? .4 : 1), size: size * .38)),
+        child: Center(
+          child: Icon(
+            locked ? Icons.lock_rounded : _rankIcons[rank],
+            color: Colors.white.withValues(alpha: locked ? .4 : 1),
+            size: size * .38,
+          ),
+        ),
       ),
     );
   }
@@ -302,19 +410,26 @@ class _BadgeP extends CustomPainter {
     final shape = switch (rank) {
       0 => Path()..addOval(Rect.fromCircle(center: ctr, radius: r * .85)),
       1 => poly(6, r * .92),
-      2 => Path()
-        ..moveTo(ctr.dx, ctr.dy - r)
-        ..lineTo(ctr.dx + r * .85, ctr.dy - r * .6)
-        ..quadraticBezierTo(ctr.dx + r * .8, ctr.dy + r * .5, ctr.dx, ctr.dy + r)
-        ..quadraticBezierTo(ctr.dx - r * .8, ctr.dy + r * .5, ctr.dx - r * .85, ctr.dy - r * .6)
-        ..close(),
+      2 =>
+        Path()
+          ..moveTo(ctr.dx, ctr.dy - r)
+          ..lineTo(ctr.dx + r * .85, ctr.dy - r * .6)
+          ..quadraticBezierTo(ctr.dx + r * .8, ctr.dy + r * .5, ctr.dx, ctr.dy + r)
+          ..quadraticBezierTo(ctr.dx - r * .8, ctr.dy + r * .5, ctr.dx - r * .85, ctr.dy - r * .6)
+          ..close(),
       3 => poly(8, r, .82, -pi / 2),
       _ => poly(6, r, .72),
     };
     final rect = Offset.zero & s;
-    if (!locked) canvas.drawPath(shape, Paint()..color = c.last.withValues(alpha: .6)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12));
+
     canvas.drawPath(shape, Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: c).createShader(rect));
-    canvas.drawPath(shape, Paint()..style = PaintingStyle.stroke..strokeWidth = s.width * .04..color = Colors.white.withValues(alpha: .5));
+    canvas.drawPath(
+      shape,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s.width * .04
+        ..color = Colors.white.withValues(alpha: .5),
+    );
     canvas.save();
     canvas.clipPath(shape);
     canvas.drawRect(Rect.fromLTWH(0, 0, s.width, s.height * .45), Paint()..color = Colors.white.withValues(alpha: .12));

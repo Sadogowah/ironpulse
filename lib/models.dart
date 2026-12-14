@@ -23,7 +23,8 @@ class Exercise {
   const Exercise(this.id, this.name, this.equip, this.primary, this.secondary, this.pattern, this.tip, {this.custom = false});
   bool get lower => primary.any((m) => [Muscle.quads, Muscle.glutes, Muscle.hamstrings, Muscle.lowerBack].contains(m));
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'equip': equip, 'p': primary.map((m) => m.index).toList(), 's': secondary.map((m) => m.index).toList(), 'pat': pattern, 'tip': tip};
-  factory Exercise.fromJson(Map j) => Exercise(j['id'], j['name'], j['equip'], [for (final i in j['p']) Muscle.values[i]], [for (final i in j['s']) Muscle.values[i]], j['pat'], j['tip'], custom: true);
+  factory Exercise.fromJson(Map j) =>
+      Exercise(j['id'], j['name'], j['equip'], [for (final i in j['p']) Muscle.values[i]], [for (final i in j['s']) Muscle.values[i]], j['pat'], j['tip'], custom: true);
 }
 
 /// Set type: N normal, W warm-up, D drop, F failure.
@@ -37,7 +38,11 @@ class WSet {
   WSet({this.kg = 0, this.reps = 0, this.rpe, this.t = 'N', this.done = false});
   bool get working => t != 'W';
   double get vol => kg * reps;
-  double get e1rm => reps <= 0 ? 0 : reps == 1 ? kg : kg * (1 + reps / 30);
+  double get e1rm => reps <= 0
+      ? 0
+      : reps == 1
+      ? kg
+      : kg * (1 + reps / 30);
   Map<String, dynamic> toJson() => {'kg': kg, 'r': reps, 'rpe': rpe, 't': t, 'd': done};
   factory WSet.fromJson(Map j) => WSet(kg: (j['kg'] as num).toDouble(), reps: j['r'], rpe: (j['rpe'] as num?)?.toDouble(), t: j['t'], done: j['d']);
 }
@@ -64,8 +69,8 @@ class Workout {
   int get sets => ex.fold(0, (a, e) => a + e.work.length);
   Duration get duration => (end ?? DateTime.now()).difference(start);
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'r': routine, 's': start.toIso8601String(), 'e': end?.toIso8601String(), 'prs': prs, 'ex': ex.map((e) => e.toJson()).toList()};
-  factory Workout.fromJson(Map j) => Workout(j['id'], j['name'], DateTime.parse(j['s']), [for (final e in j['ex']) WEx.fromJson(e)],
-      end: j['e'] == null ? null : DateTime.parse(j['e']), prs: j['prs'] ?? 0, routine: j['r']);
+  factory Workout.fromJson(Map j) =>
+      Workout(j['id'], j['name'], DateTime.parse(j['s']), [for (final e in j['ex']) WEx.fromJson(e)], end: j['e'] == null ? null : DateTime.parse(j['e']), prs: j['prs'] ?? 0, routine: j['r']);
 }
 
 class RtEx {

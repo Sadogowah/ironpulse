@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'exercises.dart';
 import 'models.dart';
 
@@ -74,7 +76,10 @@ class AppState extends ChangeNotifier {
     final raw = _p!.getString('v1');
     if (raw != null) load(jsonDecode(raw));
     _rebuildEx();
-    if (friends.isEmpty) friends = [for (final (i, f) in [('Maya', '🦊'), ('Leo', '🦁'), ('Zoe', '⚡'), ('Kai', '🐺'), ('Noah', '🦍'), ('Ivy', '🌸')].indexed) Friend(f.$1, f.$2, i * 97 + 13)];
+    if (friends.isEmpty)
+      friends = [
+        for (final (i, f) in [('Maya', '🦊'), ('Leo', '🦁'), ('Zoe', '⚡'), ('Kai', '🐺'), ('Noah', '🦍'), ('Ivy', '🌸')].indexed) Friend(f.$1, f.$2, i * 97 + 13),
+      ];
   }
 
   void load(Map j) {
@@ -100,16 +105,16 @@ class AppState extends ChangeNotifier {
   }
 
   Map<String, dynamic> toJson() => {
-        'custom': custom.map((e) => e.toJson()).toList(),
-        'workouts': workouts.map((e) => e.toJson()).toList(),
-        'routines': routines.map((e) => e.toJson()).toList(),
-        'body': body.map((e) => e.toJson()).toList(),
-        'photos': photos.map((e) => e.toJson()).toList(),
-        'friends': friends.map((e) => e.toJson()).toList(),
-        'react': myReactions,
-        'active': active?.toJson(),
-        'settings': {'name': name, 'lb': lb, 'sound': sound, 'haptics': haptics, 'health': health, 'watch': watch, 'onboarded': onboarded, 'rest': restSec, 'goal': weeklyGoal, 'rot': rotation},
-      };
+    'custom': custom.map((e) => e.toJson()).toList(),
+    'workouts': workouts.map((e) => e.toJson()).toList(),
+    'routines': routines.map((e) => e.toJson()).toList(),
+    'body': body.map((e) => e.toJson()).toList(),
+    'photos': photos.map((e) => e.toJson()).toList(),
+    'friends': friends.map((e) => e.toJson()).toList(),
+    'react': myReactions,
+    'active': active?.toJson(),
+    'settings': {'name': name, 'lb': lb, 'sound': sound, 'haptics': haptics, 'health': health, 'watch': watch, 'onboarded': onboarded, 'rest': restSec, 'goal': weeklyGoal, 'rot': rotation},
+  };
 
   /// Persist + notify listeners.
   void save() {
@@ -118,7 +123,9 @@ class AppState extends ChangeNotifier {
     _updateWidget();
   }
 
-  void _rebuildEx() => _ex = {for (final e in [...builtinExercises, ...custom]) e.id: e};
+  void _rebuildEx() => _ex = {
+    for (final e in [...builtinExercises, ...custom]) e.id: e,
+  };
   List<Exercise> get exercises => [...builtinExercises, ...custom];
   Exercise ex(String id) => _ex[id] ?? Exercise(id, id, 'Other', const [Muscle.chest], const [], 'push', '');
 
@@ -144,10 +151,10 @@ class AppState extends ChangeNotifier {
 
   /// Sessions containing an exercise, oldest first.
   List<(DateTime, List<WSet>)> sessions(String exId) => [
-        for (final w in workouts.reversed.toList()..sort((a, b) => a.start.compareTo(b.start)))
-          for (final e in w.ex)
-            if (e.ex == exId && e.work.isNotEmpty) (w.start, e.work.toList())
-      ];
+    for (final w in workouts.reversed.toList()..sort((a, b) => a.start.compareTo(b.start)))
+      for (final e in w.ex)
+        if (e.ex == exId && e.work.isNotEmpty) (w.start, e.work.toList()),
+  ];
 
   List<WSet>? previous(String exId) {
     final s = sessions(exId);
@@ -185,15 +192,14 @@ class AppState extends ChangeNotifier {
   /// Returns PR labels hit by [s] (compares against history + earlier sets this session).
   List<String> checkPR(String exId, WSet s) {
     if (!s.working || s.kg <= 0 || s.reps <= 0) return [];
-    final earlier = [for (final e in active?.ex ?? <WEx>[]) if (e.ex == exId) ...e.work.where((x) => x != s)];
+    final earlier = [
+      for (final e in active?.ex ?? <WEx>[])
+        if (e.ex == exId) ...e.work.where((x) => x != s),
+    ];
     final hist = sessions(exId);
     if (hist.isEmpty) return [];
     final b = bests(exId, extra: [(DateTime.now(), earlier)]);
-    return [
-      if (s.kg > (b['Heaviest']?.value ?? 0)) 'Heaviest weight',
-      if (s.e1rm > (b['Best 1RM']?.value ?? 0) + .01) 'Best 1RM',
-      if (s.vol > (b['Best volume']?.value ?? 0)) 'Best volume',
-    ];
+    return [if (s.kg > (b['Heaviest']?.value ?? 0)) 'Heaviest weight', if (s.e1rm > (b['Best 1RM']?.value ?? 0) + .01) 'Best 1RM', if (s.vol > (b['Best volume']?.value ?? 0)) 'Best volume'];
   }
 
   /// (date, e1rm, top weight) per session.
@@ -231,7 +237,7 @@ class AppState extends ChangeNotifier {
 
   int get hardWeeks {
     var n = 0;
-    for (var ws = weekStart(DateTime.now()).subtract(const Duration(days: 7));; ws = ws.subtract(const Duration(days: 7))) {
+    for (var ws = weekStart(DateTime.now()).subtract(const Duration(days: 7)); ; ws = ws.subtract(const Duration(days: 7))) {
       if (workouts.where((w) => !w.start.isBefore(ws) && w.start.isBefore(ws.add(const Duration(days: 7)))).length >= 3) {
         n++;
       } else {
@@ -276,7 +282,7 @@ class AppState extends ChangeNotifier {
     final ws = weekStart(DateTime.now());
     return [
       for (var i = weeks - 1; i >= 0; i--)
-        workouts.where((w) => !w.start.isBefore(ws.subtract(Duration(days: 7 * i))) && w.start.isBefore(ws.subtract(Duration(days: 7 * (i - 1))))).fold(0.0, (a, w) => a + w.volume)
+        workouts.where((w) => !w.start.isBefore(ws.subtract(Duration(days: 7 * i))) && w.start.isBefore(ws.subtract(Duration(days: 7 * (i - 1))))).fold(0.0, (a, w) => a + w.volume),
     ];
   }
 
@@ -377,7 +383,7 @@ class AppState extends ChangeNotifier {
   // ---------- workouts ----------
   Workout startWorkout([Routine? r]) {
     active = Workout(uid(), r?.name ?? 'Workout', DateTime.now(), [
-      for (final e in r?.ex ?? <RtEx>[]) WEx(e.ex, [for (var i = 0; i < e.sets; i++) WSet(reps: e.reps)])
+      for (final e in r?.ex ?? <RtEx>[]) WEx(e.ex, [for (var i = 0; i < e.sets; i++) WSet(reps: e.reps)]),
     ], routine: r?.id);
     save();
     return active!;
@@ -385,7 +391,11 @@ class AppState extends ChangeNotifier {
 
   void addExercise(String id) {
     final prev = previous(id);
-    active!.ex.add(WEx(id, [for (final p in prev ?? [WSet()]) WSet(t: p.t)]));
+    active!.ex.add(
+      WEx(id, [
+        for (final p in prev ?? [WSet()]) WSet(t: p.t),
+      ]),
+    );
     save();
   }
 
@@ -411,13 +421,24 @@ class AppState extends ChangeNotifier {
 
   // ---------- plan generator ----------
   List<Routine> generatePlan(String goal, int days, String equip) {
-    final ok = switch (equip) { 'Dumbbells' => ['Dumbbell', 'Bodyweight'], 'Bodyweight' => ['Bodyweight', 'Band'], _ => ['Barbell', 'Dumbbell', 'Cable', 'Machine', 'Bodyweight'] };
-    final (sets, reps) = switch (goal) { 'Strength' => (5, 5), 'Fat loss' => (3, 15), _ => (4, 10) };
+    final ok = switch (equip) {
+      'Dumbbells' => ['Dumbbell', 'Bodyweight'],
+      'Bodyweight' => ['Bodyweight', 'Band'],
+      _ => ['Barbell', 'Dumbbell', 'Cable', 'Machine', 'Bodyweight'],
+    };
+    final (sets, reps) = switch (goal) {
+      'Strength' => (5, 5),
+      'Fat loss' => (3, 15),
+      _ => (4, 10),
+    };
     final used = <String>{};
     String pick(Muscle m, [String? pattern]) {
       final c = exercises.where((e) => !e.custom && e.primary.first == m && ok.contains(e.equip) && (pattern == null || e.pattern == pattern)).toList()
         ..sort((a, b) => ok.indexOf(a.equip).compareTo(ok.indexOf(b.equip)));
-      final x = c.firstWhere((e) => !used.contains(e.id), orElse: () => c.isEmpty ? exercises.firstWhere((e) => e.primary.first == m && ok.contains(e.equip), orElse: () => builtinExercises.first) : c.first);
+      final x = c.firstWhere(
+        (e) => !used.contains(e.id),
+        orElse: () => c.isEmpty ? exercises.firstWhere((e) => e.primary.first == m && ok.contains(e.equip), orElse: () => builtinExercises.first) : c.first,
+      );
       used.add(x.id);
       return x.id;
     }
@@ -431,21 +452,30 @@ class AppState extends ChangeNotifier {
       'Lower': [M[12], M[13], M[11], M[14], M[5]],
       'Full Body': [M[12], M[0], M[9], M[13], M[1], M[5]],
     };
-    final split = days <= 3 ? ['Full Body'] : days == 4 ? ['Upper', 'Lower'] : ['Push', 'Pull', 'Legs'];
-    final tag = days <= 3 ? 'FB' : days == 4 ? 'UL' : 'PPL';
+    final split = days <= 3
+        ? ['Full Body']
+        : days == 4
+        ? ['Upper', 'Lower']
+        : ['Push', 'Pull', 'Legs'];
+    final tag = days <= 3
+        ? 'FB'
+        : days == 4
+        ? 'UL'
+        : 'PPL';
     return [
       for (var i = 0; i < days; i++)
         () {
           final s = split[i % split.length], letter = String.fromCharCode(65 + i ~/ split.length);
-          return Routine(uid() + i.toString(), '$tag · $s $letter', [
-            for (final (j, m) in templates[s]!.indexed) RtEx(pick(m), j < 2 ? sets : max(3, sets - 1), j < 2 ? reps : reps + 2)
-          ]);
-        }()
+          return Routine(uid() + i.toString(), '$tag · $s $letter', [for (final (j, m) in templates[s]!.indexed) RtEx(pick(m), j < 2 ? sets : max(3, sets - 1), j < 2 ? reps : reps + 2)]);
+        }(),
     ];
   }
 
   // ---------- body ----------
-  List<(DateTime, double)> metric(String k) => [for (final b in body..sort((a, b) => a.d.compareTo(b.d))) if (b.m[k] != null) (b.d, b.m[k]!)];
+  List<(DateTime, double)> metric(String k) => [
+    for (final b in body..sort((a, b) => a.d.compareTo(b.d)))
+      if (b.m[k] != null) (b.d, b.m[k]!),
+  ];
 
   Future<void> addPhoto(String src) async {
     final dir = await getApplicationDocumentsDirectory();
@@ -460,16 +490,22 @@ class AppState extends ChangeNotifier {
 
   Map<String, double> friendStats(Friend f) {
     final r = _r(f);
-    return {'Weekly volume': 6000 + r.nextDouble() * 26000, 'Streak': (r.nextInt(40) + 1).toDouble(), 'Bench': 50 + r.nextInt(14) * 5.0, 'Squat': 70 + r.nextInt(20) * 5.0, 'Deadlift': 90 + r.nextInt(24) * 5.0};
+    return {
+      'Weekly volume': 6000 + r.nextDouble() * 26000,
+      'Streak': (r.nextInt(40) + 1).toDouble(),
+      'Bench': 50 + r.nextInt(14) * 5.0,
+      'Squat': 70 + r.nextInt(20) * 5.0,
+      'Deadlift': 90 + r.nextInt(24) * 5.0,
+    };
   }
 
   Map<String, double> get myStats => {
-        'Weekly volume': weeklyVolume(1).first,
-        'Streak': streak.toDouble(),
-        'Bench': best1rm('bench-press'),
-        'Squat': best1rm('back-squat'),
-        'Deadlift': best1rm('deadlift'),
-      };
+    'Weekly volume': weeklyVolume(1).first,
+    'Streak': streak.toDouble(),
+    'Bench': best1rm('bench-press'),
+    'Squat': best1rm('back-squat'),
+    'Deadlift': best1rm('deadlift'),
+  };
 
   List<FeedItem> get feed {
     const names = ['Push Day', 'Leg Day 🦵', 'Pull Power', 'Upper Pump', 'Full Body Blast', 'Arms & Abs'];
@@ -482,16 +518,31 @@ class AppState extends ChangeNotifier {
         final t = day(now).subtract(Duration(days: d)).add(Duration(hours: 7 + r.nextInt(14)));
         if (t.isAfter(now)) continue;
         final id = '${f.name}-${t.millisecondsSinceEpoch}';
-        out.add(FeedItem(id, f.name, f.emoji, t, names[r.nextInt(names.length)], 3000 + r.nextDouble() * 12000, 12 + r.nextInt(14), r.nextInt(5) == 0 ? 1 + r.nextInt(2) : 0, 40 + r.nextInt(50),
-            '${lifts[r.nextInt(lifts.length)]} ${w(40 + r.nextInt(25) * 5.0)} × ${3 + r.nextInt(8)}', {for (final e in reactionEmojis) e: r.nextInt(6)}));
+        out.add(
+          FeedItem(
+            id,
+            f.name,
+            f.emoji,
+            t,
+            names[r.nextInt(names.length)],
+            3000 + r.nextDouble() * 12000,
+            12 + r.nextInt(14),
+            r.nextInt(5) == 0 ? 1 + r.nextInt(2) : 0,
+            40 + r.nextInt(50),
+            '${lifts[r.nextInt(lifts.length)]} ${w(40 + r.nextInt(25) * 5.0)} × ${3 + r.nextInt(8)}',
+            {for (final e in reactionEmojis) e: r.nextInt(6)},
+          ),
+        );
       }
     }
     for (final w0 in workouts.where((w) => now.difference(w.start).inDays < 14)) {
-      final top = w0.ex.isEmpty ? '' : () {
-        final e = w0.ex.reduce((a, b) => a.work.fold(0.0, (x, s) => max(x, s.kg)) >= b.work.fold(0.0, (x, s) => max(x, s.kg)) ? a : b);
-        final s = e.work.reduce((a, b) => a.kg >= b.kg ? a : b);
-        return '${ex(e.ex).name} ${w(s.kg)} × ${s.reps}';
-      }();
+      final top = w0.ex.isEmpty
+          ? ''
+          : () {
+              final e = w0.ex.reduce((a, b) => a.work.fold(0.0, (x, s) => max(x, s.kg)) >= b.work.fold(0.0, (x, s) => max(x, s.kg)) ? a : b);
+              final s = e.work.reduce((a, b) => a.kg >= b.kg ? a : b);
+              return '${ex(e.ex).name} ${w(s.kg)} × ${s.reps}';
+            }();
       out.add(FeedItem(w0.id, name, '😎', w0.start, w0.name, w0.volume, w0.sets, w0.prs, w0.duration.inMinutes, top, {for (final (i, e) in reactionEmojis.indexed) e: (w0.id.hashCode >> i) % 4}));
     }
     return out..sort((a, b) => b.date.compareTo(a.date));
@@ -540,16 +591,33 @@ class AppState extends ChangeNotifier {
       if (r.nextDouble() > .55) continue;
       final type = ['Upper', 'Lower', 'Deadlift'][i++ % 3], prog = (63 - d) / 63;
       final start = day(now).subtract(Duration(days: d)).add(Duration(hours: 16 + r.nextInt(4)));
-      workouts.add(Workout(uid() + d.toString(), '$type Day', start, [
-        for (final (id, base) in lifts[type]!)
-          WEx(id, [
-            if (base > 40) WSet(kg: (base * .5 / 2.5).round() * 2.5, reps: 10, t: 'W', done: true),
-            for (var s = 0; s < 3; s++) WSet(kg: ((base * (1 + .15 * prog) + r.nextInt(2) * 2.5) / 2.5).round() * 2.5, reps: 6 + r.nextInt(5), rpe: 7 + r.nextInt(3).toDouble(), done: true)
-          ])
-      ], end: start.add(Duration(minutes: 50 + r.nextInt(30))), prs: r.nextInt(4) == 0 ? 1 : 0));
+      workouts.add(
+        Workout(
+          uid() + d.toString(),
+          '$type Day',
+          start,
+          [
+            for (final (id, base) in lifts[type]!)
+              WEx(id, [
+                if (base > 40) WSet(kg: (base * .5 / 2.5).round() * 2.5, reps: 10, t: 'W', done: true),
+                for (var s = 0; s < 3; s++) WSet(kg: ((base * (1 + .15 * prog) + r.nextInt(2) * 2.5) / 2.5).round() * 2.5, reps: 6 + r.nextInt(5), rpe: 7 + r.nextInt(3).toDouble(), done: true),
+              ]),
+          ],
+          end: start.add(Duration(minutes: 50 + r.nextInt(30))),
+          prs: r.nextInt(4) == 0 ? 1 : 0,
+        ),
+      );
     }
     for (var wk = 9; wk >= 0; wk--) {
-      body.add(BodyLog(day(now).subtract(Duration(days: wk * 7)), {'weight': 79 - (9 - wk) * .25 + r.nextDouble() * .4, 'arms': 36 + (9 - wk) * .08, 'chest': 100 + (9 - wk) * .15, 'waist': 84 - (9 - wk) * .2, 'legs': 57 + (9 - wk) * .1}));
+      body.add(
+        BodyLog(day(now).subtract(Duration(days: wk * 7)), {
+          'weight': 79 - (9 - wk) * .25 + r.nextDouble() * .4,
+          'arms': 36 + (9 - wk) * .08,
+          'chest': 100 + (9 - wk) * .15,
+          'waist': 84 - (9 - wk) * .2,
+          'legs': 57 + (9 - wk) * .1,
+        }),
+      );
     }
     save();
   }

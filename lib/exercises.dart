@@ -1,7 +1,23 @@
 import 'models.dart';
 
 const equipNames = {'B': 'Barbell', 'D': 'Dumbbell', 'C': 'Cable', 'M': 'Machine', 'S': 'Smith Machine', 'K': 'Kettlebell', 'W': 'Bodyweight', 'R': 'Band', 'E': 'EZ-Bar', 'T': 'Trap Bar'};
-const _mc = {'ch': Muscle.chest, 'sh': Muscle.shoulders, 'bi': Muscle.biceps, 'tr': Muscle.triceps, 'fa': Muscle.forearms, 'ab': Muscle.abs, 'ob': Muscle.obliques, 'tp': Muscle.traps, 'la': Muscle.lats, 'mb': Muscle.midBack, 'lb': Muscle.lowerBack, 'gl': Muscle.glutes, 'qu': Muscle.quads, 'hm': Muscle.hamstrings, 'ca': Muscle.calves};
+const _mc = {
+  'ch': Muscle.chest,
+  'sh': Muscle.shoulders,
+  'bi': Muscle.biceps,
+  'tr': Muscle.triceps,
+  'fa': Muscle.forearms,
+  'ab': Muscle.abs,
+  'ob': Muscle.obliques,
+  'tp': Muscle.traps,
+  'la': Muscle.lats,
+  'mb': Muscle.midBack,
+  'lb': Muscle.lowerBack,
+  'gl': Muscle.glutes,
+  'qu': Muscle.quads,
+  'hm': Muscle.hamstrings,
+  'ca': Muscle.calves,
+};
 
 // name | primary | secondary | equipment codes | animation pattern | form tip
 const _data = '''

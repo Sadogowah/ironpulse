@@ -31,7 +31,7 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   int tab = 0;
-  late final glow = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..repeat(reverse: true);
+  late final glow = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600), value: .6);
 
   @override
   void initState() {
@@ -122,7 +122,6 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
             color: const Color(0xFF12121B),
             borderRadius: BorderRadius.circular(28),
             border: Border.all(color: Colors.white10),
-            boxShadow: [BoxShadow(color: purple.withValues(alpha: .25), blurRadius: 24)],
           ),
           child: Row(
             children: [

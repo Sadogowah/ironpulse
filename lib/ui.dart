@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -18,18 +19,23 @@ class NoGlow extends ScrollBehavior {
 }
 
 ThemeData buildTheme() => ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      fontFamily: 'Inter',
-      scaffoldBackgroundColor: bg,
-      colorScheme: const ColorScheme.dark(primary: pink, secondary: cyan, surface: panel),
-      appBarTheme: AppBarTheme(backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent, elevation: 0, titleTextStyle: bebas(30)),
-      inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: Colors.white.withValues(alpha: .06), isDense: true, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none)),
-      bottomSheetTheme: const BottomSheetThemeData(backgroundColor: Color(0xFF12121B), showDragHandle: true),
-      dialogTheme: const DialogThemeData(backgroundColor: Color(0xFF16161F)),
-      chipTheme: ChipThemeData(backgroundColor: Colors.white.withValues(alpha: .05), selectedColor: pink.withValues(alpha: .3), side: BorderSide.none, shape: const StadiumBorder()),
-      tabBarTheme: TabBarThemeData(indicatorColor: pink, labelColor: Colors.white, unselectedLabelColor: muted, labelStyle: bebas(20), dividerColor: Colors.transparent),
-    );
+  useMaterial3: true,
+  brightness: Brightness.dark,
+  fontFamily: 'Inter',
+  scaffoldBackgroundColor: bg,
+  colorScheme: const ColorScheme.dark(primary: pink, secondary: cyan, surface: panel),
+  appBarTheme: AppBarTheme(backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent, elevation: 0, titleTextStyle: bebas(30)),
+  inputDecorationTheme: InputDecorationTheme(
+    filled: true,
+    fillColor: Colors.white.withValues(alpha: .06),
+    isDense: true,
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+  ),
+  bottomSheetTheme: const BottomSheetThemeData(backgroundColor: Color(0xFF12121B), showDragHandle: true),
+  dialogTheme: const DialogThemeData(backgroundColor: Color(0xFF16161F)),
+  chipTheme: ChipThemeData(backgroundColor: Colors.white.withValues(alpha: .05), selectedColor: pink.withValues(alpha: .3), side: BorderSide.none, shape: const StadiumBorder()),
+  tabBarTheme: TabBarThemeData(indicatorColor: pink, labelColor: Colors.white, unselectedLabelColor: muted, labelStyle: bebas(20), dividerColor: Colors.transparent),
+);
 
 /// 0..1 → cold grey → cyan → lime → gold → orange → pink
 Color heat(double t) {
@@ -55,7 +61,6 @@ class Glass extends StatelessWidget {
     final r = BorderRadius.circular(radius);
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(borderRadius: r, boxShadow: [BoxShadow(color: glow.withValues(alpha: .16), blurRadius: 14, spreadRadius: -4)]),
       child: ClipRRect(
         borderRadius: r,
         child: RepaintBoundary(
@@ -67,7 +72,9 @@ class Glass extends StatelessWidget {
                 onTap: onTap,
                 child: Ink(
                   padding: padding,
-                  decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(panel, glow, .12)!.withValues(alpha: .92), panel.withValues(alpha: .86)])),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(panel, glow, .12)!.withValues(alpha: .92), panel.withValues(alpha: .86)]),
+                  ),
                   child: child,
                 ),
               ),
@@ -86,11 +93,13 @@ class _Border extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final rect = Offset.zero & s;
-    canvas.drawRRect(RRect.fromRectAndRadius(rect.deflate(.6), Radius.circular(r)),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2
-          ..shader = LinearGradient(colors: c, begin: Alignment.topLeft, end: Alignment.bottomRight).createShader(rect));
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect.deflate(.6), Radius.circular(r)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..shader = LinearGradient(colors: c, begin: Alignment.topLeft, end: Alignment.bottomRight).createShader(rect),
+    );
   }
 
   @override
@@ -106,7 +115,7 @@ class NeonBg extends StatefulWidget {
 }
 
 class _NeonBgState extends State<NeonBg> with SingleTickerProviderStateMixin {
-  late final c = AnimationController(vsync: this, duration: const Duration(seconds: 40))..repeat();
+  late final c = AnimationController(vsync: this, value: 0);
   final ps = List.generate(18, (i) {
     final r = Random(i);
     return [r.nextDouble(), r.nextDouble(), 0.6 + r.nextDouble() * 1.8, 0.3 + r.nextDouble(), r.nextInt(4).toDouble()];
@@ -118,11 +127,18 @@ class _NeonBgState extends State<NeonBg> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
-        const Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _Blobs()))),
-        Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _Particles(c, ps)))),
-        widget.child,
-      ]);
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      const Positioned.fill(
+        child: RepaintBoundary(child: CustomPaint(painter: _Blobs())),
+      ),
+      Positioned.fill(
+        child: RepaintBoundary(child: CustomPaint(painter: _Particles(c, ps))),
+      ),
+      widget.child,
+    ],
+  );
 }
 
 class _Blobs extends CustomPainter {
@@ -130,8 +146,11 @@ class _Blobs extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     canvas.drawRect(Offset.zero & s, Paint()..color = bg);
-    void blob(double x, double y, double r, Color c) => canvas.drawCircle(Offset(x * s.width, y * s.height), r * s.width,
-        Paint()..shader = RadialGradient(colors: [c.withValues(alpha: .28), c.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: Offset(x * s.width, y * s.height), radius: r * s.width)));
+    void blob(double x, double y, double r, Color c) => canvas.drawCircle(
+      Offset(x * s.width, y * s.height),
+      r * s.width,
+      Paint()..shader = RadialGradient(colors: [c.withValues(alpha: .28), c.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: Offset(x * s.width, y * s.height), radius: r * s.width)),
+    );
     blob(.15, .08, .85, purple);
     blob(.95, .45, .7, pink);
     blob(.05, .95, .8, cyan);
@@ -152,9 +171,7 @@ class _Particles extends CustomPainter {
     for (final p in ps) {
       final y = (p[1] - a.value * p[3] * 2) % 1, x = p[0] + .02 * sin(t * 3 + p[1] * 9);
       final tw = .35 + .35 * sin(t * 8 * p[3] + p[0] * 20);
-      canvas.drawCircle(Offset(x * s.width, y * s.height), p[2],
-          Paint()
-            ..color = cols[p[4].toInt()].withValues(alpha: tw));
+      canvas.drawCircle(Offset(x * s.width, y * s.height), p[2], Paint()..color = cols[p[4].toInt()].withValues(alpha: tw));
     }
   }
 
@@ -187,13 +204,19 @@ class _SpringInState extends State<SpringIn> with SingleTickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: c,
-        child: widget.child,
-        builder: (_, child) {
-          final v = Curves.elasticOut.transform(c.value);
-          return Opacity(opacity: (c.value * 3).clamp(0, 1), child: Transform.translate(offset: Offset(0, 50 * (1 - v)), child: Transform.scale(scale: .92 + .08 * v, child: child)));
-        },
+    animation: c,
+    child: widget.child,
+    builder: (_, child) {
+      final v = Curves.elasticOut.transform(c.value);
+      return Opacity(
+        opacity: (c.value * 3).clamp(0, 1),
+        child: Transform.translate(
+          offset: Offset(0, 50 * (1 - v)),
+          child: Transform.scale(scale: .92 + .08 * v, child: child),
+        ),
       );
+    },
+  );
 }
 
 /// Number that rolls up from 0.
@@ -206,11 +229,11 @@ class Roll extends StatelessWidget {
   const Roll(this.value, this.style, {super.key, this.dec = 0, this.suffix = '', this.compact = false});
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: value),
-        duration: const Duration(milliseconds: 1400),
-        curve: Curves.easeOutCubic,
-        builder: (_, v, _) => Text((compact ? fmtK(v) : v.toStringAsFixed(dec)) + suffix, style: style),
-      );
+    tween: Tween(begin: 0, end: value),
+    duration: const Duration(milliseconds: 1400),
+    curve: Curves.easeOutCubic,
+    builder: (_, v, _) => Text((compact ? fmtK(v) : v.toStringAsFixed(dec)) + suffix, style: style),
+  );
 }
 
 /// Animated gradient progress ring with glow.
@@ -221,11 +244,17 @@ class Ring extends StatelessWidget {
   const Ring(this.progress, {super.key, this.size = 120, this.stroke = 12, this.colors = pp, this.child});
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: progress.clamp(0, 1)),
-        duration: const Duration(milliseconds: 1500),
-        curve: Curves.easeOutCubic,
-        builder: (_, v, _) => CustomPaint(painter: _RingP(v, stroke, colors), child: SizedBox.square(dimension: size, child: Center(child: child))),
-      );
+    tween: Tween(begin: 0, end: progress.clamp(0, 1)),
+    duration: const Duration(milliseconds: 1500),
+    curve: Curves.easeOutCubic,
+    builder: (_, v, _) => CustomPaint(
+      painter: _RingP(v, stroke, colors),
+      child: SizedBox.square(
+        dimension: size,
+        child: Center(child: child),
+      ),
+    ),
+  );
 }
 
 class _RingP extends CustomPainter {
@@ -235,15 +264,41 @@ class _RingP extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final rect = (Offset.zero & s).deflate(w / 2 + 4);
-    canvas.drawArc(rect, 0, 2 * pi, false, Paint()..style = PaintingStyle.stroke..strokeWidth = w..color = faint);
+    canvas.drawArc(
+      rect,
+      0,
+      2 * pi,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w
+        ..color = faint,
+    );
     if (v <= 0) return;
     final p = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = w
       ..strokeCap = StrokeCap.round
       ..shader = SweepGradient(colors: [...c, c.first], transform: const GradientRotation(-pi / 2)).createShader(rect);
-    canvas.drawArc(rect, -pi / 2, 2 * pi * v, false, p..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
-    canvas.drawArc(rect, -pi / 2, 2 * pi * v, false, p..maskFilter = null);
+    canvas.drawArc(
+      rect,
+      -pi / 2,
+      2 * pi * v,
+      false,
+      p
+        ..strokeWidth = w + 6
+        ..color = c.last.withValues(alpha: .15)
+        ..shader = null,
+    );
+    canvas.drawArc(
+      rect,
+      -pi / 2,
+      2 * pi * v,
+      false,
+      p
+        ..strokeWidth = w
+        ..shader = SweepGradient(colors: [...c, c.first], transform: const GradientRotation(-pi / 2)).createShader(rect),
+    );
   }
 
   @override
@@ -257,10 +312,10 @@ class GradText extends StatelessWidget {
   const GradText(this.text, this.style, {super.key, this.colors = pp});
   @override
   Widget build(BuildContext context) => ShaderMask(
-        blendMode: BlendMode.srcIn,
-        shaderCallback: (r) => LinearGradient(colors: colors).createShader(r),
-        child: Text(text, style: style),
-      );
+    blendMode: BlendMode.srcIn,
+    shaderCallback: (r) => LinearGradient(colors: colors).createShader(r),
+    child: Text(text, style: style),
+  );
 }
 
 class NeonButton extends StatelessWidget {
@@ -272,26 +327,34 @@ class NeonButton extends StatelessWidget {
   const NeonButton(this.label, {super.key, this.icon, this.onTap, this.colors = pp, this.expand = false});
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(colors: colors),
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [BoxShadow(color: colors.last.withValues(alpha: .55), blurRadius: 20, spreadRadius: -4)],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-              child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-                if (icon != null) ...[Icon(icon, size: 20, color: Colors.white), const SizedBox(width: 8)],
-                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: bebas(22)))),
-              ]),
-            ),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(colors: colors),
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          child: Row(
+            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[Icon(icon, size: 20, color: Colors.white), const SizedBox(width: 8)],
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label, style: bebas(22)),
+                ),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Flickering gradient flame.
@@ -304,7 +367,7 @@ class Flame extends StatefulWidget {
 }
 
 class _FlameState extends State<Flame> with SingleTickerProviderStateMixin {
-  late final c = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..repeat(reverse: true);
+  late final c = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..repeat(reverse: true, count: 4);
   @override
   void dispose() {
     c.dispose();
@@ -313,27 +376,36 @@ class _FlameState extends State<Flame> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: c,
-        builder: (_, _) => Transform.scale(
-          scaleY: widget.lit ? 1 + .1 * c.value : 1,
-          scaleX: widget.lit ? 1 - .05 * c.value : 1,
-          alignment: Alignment.bottomCenter,
-          child: Container(
-            decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [if (widget.lit) BoxShadow(color: orange.withValues(alpha: .35 + .25 * c.value), blurRadius: widget.size * .8)]),
-            child: ShaderMask(
-              blendMode: BlendMode.srcIn,
-              shaderCallback: (r) => LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: widget.lit ? fire : [Colors.grey, Colors.white24]).createShader(r),
-              child: Icon(Icons.local_fire_department_rounded, size: widget.size),
-            ),
-          ),
+    animation: c,
+    builder: (_, _) => Transform.scale(
+      scaleY: widget.lit ? 1 + .1 * c.value : 1,
+      scaleX: widget.lit ? 1 - .05 * c.value : 1,
+      alignment: Alignment.bottomCenter,
+      child: Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: widget.lit ? RadialGradient(colors: [orange.withValues(alpha: .35), orange.withValues(alpha: 0)]) : null,
         ),
-      );
+        child: ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (r) => LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: widget.lit ? fire : [Colors.grey, Colors.white24]).createShader(r),
+          child: Icon(Icons.local_fire_department_rounded, size: widget.size),
+        ),
+      ),
+    ),
+  );
 }
 
 Widget title(String t, {Widget? trailing, List<Color> colors = pp}) => Padding(
-      padding: const EdgeInsets.fromLTRB(2, 10, 2, 10),
-      child: Row(children: [GradText(t.toUpperCase(), bebas(24), colors: colors), const Spacer(), ?trailing]),
-    );
+  padding: const EdgeInsets.fromLTRB(2, 10, 2, 10),
+  child: Row(
+    children: [
+      GradText(t.toUpperCase(), bebas(24), colors: colors),
+      const Spacer(),
+      ?trailing,
+    ],
+  ),
+);
 
 /// Scaffold for pushed pages.
 class Screen extends StatelessWidget {
@@ -345,13 +417,13 @@ class Screen extends StatelessWidget {
   const Screen(this.title, this.body, {super.key, this.actions, this.fab, this.bottom});
   @override
   Widget build(BuildContext context) => NeonBg(
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          floatingActionButton: fab,
-          appBar: AppBar(title: GradText(title.toUpperCase(), bebas(32)), actions: actions, bottom: bottom),
-          body: body,
-        ),
-      );
+    child: Scaffold(
+      backgroundColor: Colors.transparent,
+      floatingActionButton: fab,
+      appBar: AppBar(title: GradText(title.toUpperCase(), bebas(32)), actions: actions, bottom: bottom),
+      body: body,
+    ),
+  );
 }
 
 class Stat extends StatelessWidget {
@@ -363,53 +435,73 @@ class Stat extends StatelessWidget {
   final int dec;
   const Stat(this.label, this.value, {super.key, this.suffix = '', this.colors = cl, this.compact = false, this.dec = 0});
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        ShaderMask(blendMode: BlendMode.srcIn, shaderCallback: (r) => LinearGradient(colors: colors).createShader(r), child: Roll(value, bebas(34), suffix: suffix, compact: compact, dec: dec)),
-        const SizedBox(height: 4),
-        Text(label.toUpperCase(), style: small.copyWith(fontSize: 10, letterSpacing: 1)),
-      ]);
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      ShaderMask(
+        blendMode: BlendMode.srcIn,
+        shaderCallback: (r) => LinearGradient(colors: colors).createShader(r),
+        child: Roll(value, bebas(34), suffix: suffix, compact: compact, dec: dec),
+      ),
+      const SizedBox(height: 4),
+      Text(label.toUpperCase(), style: small.copyWith(fontSize: 10, letterSpacing: 1)),
+    ],
+  );
 }
 
 /// Thin animated gradient bar.
 Widget bar(double v, {List<Color> colors = pp, double h = 8}) => LayoutBuilder(
-      builder: (_, c) => Container(
-        height: h,
-        decoration: BoxDecoration(color: faint, borderRadius: BorderRadius.circular(h)),
-        alignment: Alignment.centerLeft,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: v.clamp(0, 1)),
-          duration: const Duration(milliseconds: 1300),
-          curve: Curves.easeOutCubic,
-          builder: (_, x, _) => Container(
-            width: c.maxWidth * x,
-            decoration: BoxDecoration(gradient: LinearGradient(colors: colors), borderRadius: BorderRadius.circular(h), boxShadow: [BoxShadow(color: colors.last.withValues(alpha: .6), blurRadius: 10)]),
-          ),
+  builder: (_, c) => Container(
+    height: h,
+    decoration: BoxDecoration(color: faint, borderRadius: BorderRadius.circular(h)),
+    alignment: Alignment.centerLeft,
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: v.clamp(0, 1)),
+      duration: const Duration(milliseconds: 1300),
+      curve: Curves.easeOutCubic,
+      builder: (_, x, _) => Container(
+        width: c.maxWidth * x,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: colors),
+          borderRadius: BorderRadius.circular(h),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 FlTitlesData _titles(List<String>? labels) => FlTitlesData(
-      topTitles: const AxisTitles(),
-      rightTitles: const AxisTitles(),
-      leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 38, getTitlesWidget: (v, m) => v == m.max || v == m.min ? const SizedBox() : Text(fmtK(v), style: small.copyWith(fontSize: 9)))),
-      bottomTitles: AxisTitles(
-          sideTitles: SideTitles(
-        showTitles: labels != null,
-        reservedSize: 22,
-        interval: 1,
-        getTitlesWidget: (v, m) {
-          final i = v.toInt();
-          if (labels == null || i < 0 || i >= labels.length || v != i || (labels.length > 8 && i % (labels.length ~/ 6) != 0)) return const SizedBox();
-          return Padding(padding: const EdgeInsets.only(top: 6), child: Text(labels[i], style: small.copyWith(fontSize: 9)));
-        },
-      )),
-    );
+  topTitles: const AxisTitles(),
+  rightTitles: const AxisTitles(),
+  leftTitles: AxisTitles(
+    sideTitles: SideTitles(showTitles: true, reservedSize: 38, getTitlesWidget: (v, m) => v == m.max || v == m.min ? const SizedBox() : Text(fmtK(v), style: small.copyWith(fontSize: 9))),
+  ),
+  bottomTitles: AxisTitles(
+    sideTitles: SideTitles(
+      showTitles: labels != null,
+      reservedSize: 22,
+      interval: 1,
+      getTitlesWidget: (v, m) {
+        final i = v.toInt();
+        if (labels == null || i < 0 || i >= labels.length || v != i || (labels.length > 8 && i % (labels.length ~/ 6) != 0)) return const SizedBox();
+        return Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(labels[i], style: small.copyWith(fontSize: 9)),
+        );
+      },
+    ),
+  ),
+);
 
 final _grid = FlGridData(drawVerticalLine: false, getDrawingHorizontalLine: (_) => const FlLine(color: faint, strokeWidth: 1));
 
 /// Gradient area chart that grows in.
 Widget areaChart(List<double> ys, {List<String>? labels, List<Color> colors = cl, double h = 170}) {
-  if (ys.length < 2) return SizedBox(height: 60, child: Center(child: Text('Log more sessions to see a chart', style: small)));
+  if (ys.length < 2)
+    return SizedBox(
+      height: 60,
+      child: Center(child: Text('Log more sessions to see a chart', style: small)),
+    );
   final lo = ys.reduce(min), hi = ys.reduce(max), pad = max((hi - lo) * .2, 1.0);
   return SizedBox(
     height: h,
@@ -417,74 +509,103 @@ Widget areaChart(List<double> ys, {List<String>? labels, List<Color> colors = cl
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 1300),
       curve: Curves.easeOutCubic,
-      builder: (_, t, _) => LineChart(LineChartData(
-        minY: max(0, lo - pad),
-        maxY: hi + pad,
-        gridData: _grid,
-        borderData: FlBorderData(show: false),
-        titlesData: _titles(labels),
-        lineBarsData: [
-          LineChartBarData(
-            spots: [for (final (i, y) in ys.indexed) FlSpot(i.toDouble(), max(0, lo - pad) + (y - max(0, lo - pad)) * t)],
-            isCurved: true,
-            preventCurveOverShooting: true,
-            gradient: LinearGradient(colors: colors),
-            barWidth: 3.5,
-            shadow: Shadow(color: colors.last, blurRadius: 12),
-            dotData: FlDotData(getDotPainter: (s, _, _, i) => FlDotCirclePainter(radius: i == ys.length - 1 ? 5 : 0, color: colors.last, strokeWidth: 0)),
-            belowBarData: BarAreaData(show: true, gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [colors.first.withValues(alpha: .45), colors.last.withValues(alpha: 0)])),
-          )
-        ],
-      )),
+      builder: (_, t, _) => LineChart(
+        LineChartData(
+          minY: max(0, lo - pad),
+          maxY: hi + pad,
+          gridData: _grid,
+          borderData: FlBorderData(show: false),
+          titlesData: _titles(labels),
+          lineBarsData: [
+            LineChartBarData(
+              spots: [for (final (i, y) in ys.indexed) FlSpot(i.toDouble(), max(0, lo - pad) + (y - max(0, lo - pad)) * t)],
+              isCurved: true,
+              preventCurveOverShooting: true,
+              gradient: LinearGradient(colors: colors),
+              barWidth: 3.5,
+              dotData: FlDotData(
+                getDotPainter: (s, _, _, i) => FlDotCirclePainter(radius: i == ys.length - 1 ? 5 : 0, color: colors.last, strokeWidth: 0),
+              ),
+              belowBarData: BarAreaData(
+                show: true,
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [colors.first.withValues(alpha: .45), colors.last.withValues(alpha: 0)]),
+              ),
+            ),
+          ],
+        ),
+      ),
     ),
   );
 }
 
 Widget barChart(List<double> ys, {List<String>? labels, List<Color> colors = pp, double h = 170}) => SizedBox(
-      height: h,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 1200),
-        curve: Curves.easeOutBack,
-        builder: (_, t, _) => BarChart(BarChartData(
-          maxY: max(1, ys.fold(0.0, max) * 1.15),
-          gridData: _grid,
-          borderData: FlBorderData(show: false),
-          titlesData: _titles(labels),
-          barGroups: [
-            for (final (i, y) in ys.indexed)
-              BarChartGroupData(x: i, barRods: [
-                BarChartRodData(toY: max(0, y * t), width: 14, gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: colors), borderRadius: BorderRadius.circular(6)),
-              ])
-          ],
-        )),
+  height: h,
+  child: TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 1200),
+    curve: Curves.easeOutBack,
+    builder: (_, t, _) => BarChart(
+      BarChartData(
+        maxY: max(1, ys.fold(0.0, max) * 1.15),
+        gridData: _grid,
+        borderData: FlBorderData(show: false),
+        titlesData: _titles(labels),
+        barGroups: [
+          for (final (i, y) in ys.indexed)
+            BarChartGroupData(
+              x: i,
+              barRods: [
+                BarChartRodData(
+                  toY: max(0, y * t),
+                  width: 14,
+                  gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: colors),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ],
+            ),
+        ],
       ),
-    );
+    ),
+  ),
+);
 
 Widget radarChart(Map<String, double> v, {double h = 240}) => SizedBox(
-      height: h,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 1400),
-        curve: Curves.easeOutBack,
-        builder: (_, t, _) => RadarChart(RadarChartData(
-          radarShape: RadarShape.polygon,
-          dataSets: [
-            RadarDataSet(dataEntries: [for (final x in v.values) RadarEntry(value: x * t)], fillColor: pink.withValues(alpha: .25), borderColor: pink, borderWidth: 2.5, entryRadius: 3),
-            RadarDataSet(dataEntries: [for (final _ in v.values) RadarEntry(value: max(1, v.values.fold(0.0, max)))], fillColor: Colors.transparent, borderColor: Colors.transparent, entryRadius: 0),
-          ],
-          radarBackgroundColor: Colors.transparent,
-          radarBorderData: const BorderSide(color: faint),
-          gridBorderData: const BorderSide(color: faint),
-          tickBorderData: const BorderSide(color: Colors.transparent),
-          ticksTextStyle: const TextStyle(color: Colors.transparent, fontSize: 1),
-          tickCount: 3,
-          titleTextStyle: bebas(16, cyan),
-          titlePositionPercentageOffset: .12,
-          getTitle: (i, _) => RadarChartTitle(text: v.keys.elementAt(i).toUpperCase()),
-        )),
+  height: h,
+  child: TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 1400),
+    curve: Curves.easeOutBack,
+    builder: (_, t, _) => RadarChart(
+      RadarChartData(
+        radarShape: RadarShape.polygon,
+        dataSets: [
+          RadarDataSet(
+            dataEntries: [for (final x in v.values) RadarEntry(value: x * t)],
+            fillColor: pink.withValues(alpha: .25),
+            borderColor: pink,
+            borderWidth: 2.5,
+            entryRadius: 3,
+          ),
+          RadarDataSet(
+            dataEntries: [for (final _ in v.values) RadarEntry(value: max(1, v.values.fold(0.0, max)))],
+            fillColor: Colors.transparent,
+            borderColor: Colors.transparent,
+            entryRadius: 0,
+          ),
+        ],
+        radarBackgroundColor: Colors.transparent,
+        radarBorderData: const BorderSide(color: faint),
+        gridBorderData: const BorderSide(color: faint),
+        tickBorderData: const BorderSide(color: Colors.transparent),
+        ticksTextStyle: const TextStyle(color: Colors.transparent, fontSize: 1),
+        tickCount: 3,
+        titleTextStyle: bebas(16, cyan),
+        titlePositionPercentageOffset: .12,
+        getTitle: (i, _) => RadarChartTitle(text: v.keys.elementAt(i).toUpperCase()),
       ),
-    );
+    ),
+  ),
+);
 
 /// GitHub-style training calendar (last [weeks] weeks).
 class CalendarHeat extends StatelessWidget {
@@ -496,33 +617,49 @@ class CalendarHeat extends StatelessWidget {
     final now = DateTime.now(), today = DateTime(now.year, now.month, now.day);
     final start = today.subtract(Duration(days: today.weekday - 1 + 7 * (weeks - 1)));
     final hi = data.values.fold(1.0, max);
-    return LayoutBuilder(builder: (_, c) {
-      final cell = (c.maxWidth - 24) / weeks - 3;
-      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Column(children: [for (final d in 'MTWTFSS'.split('')) SizedBox(height: cell + 3, width: 20, child: Text(d, style: small.copyWith(fontSize: 9)))]),
-        for (var w = 0; w < weeks; w++)
-          Column(children: [
-            for (var d = 0; d < 7; d++)
-              () {
-                final date = start.add(Duration(days: w * 7 + d)), v = data[date] ?? 0;
-                final future = date.isAfter(today);
-                return TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: 1),
-                  duration: Duration(milliseconds: 300 + (w * 7 + d) * 8),
-                  builder: (_, t, _) => Container(
-                    width: cell,
-                    height: cell,
-                    margin: const EdgeInsets.all(1.5),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(3),
-                      color: future ? Colors.transparent : v == 0 ? faint : heat(.25 + .75 * v / hi).withValues(alpha: t),
-                    ),
+    return LayoutBuilder(
+      builder: (_, c) {
+        final cell = (c.maxWidth - 24) / weeks - 3;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
+              children: [
+                for (final d in 'MTWTFSS'.split(''))
+                  SizedBox(
+                    height: cell + 3,
+                    width: 20,
+                    child: Text(d, style: small.copyWith(fontSize: 9)),
                   ),
-                );
-              }()
-          ]),
-      ]);
-    });
+              ],
+            ),
+            for (var w = 0; w < weeks; w++)
+              Column(
+                children: [
+                  for (var d = 0; d < 7; d++)
+                    () {
+                      final date = start.add(Duration(days: w * 7 + d)), v = data[date] ?? 0;
+                      final future = date.isAfter(today);
+                      return Container(
+                        width: cell,
+                        height: cell,
+                        margin: const EdgeInsets.all(1.5),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(3),
+                          color: future
+                              ? Colors.transparent
+                              : v == 0
+                              ? faint
+                              : heat(.25 + .75 * v / hi),
+                        ),
+                      );
+                    }(),
+                ],
+              ),
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -530,7 +667,11 @@ void toast(BuildContext context, String msg) => ScaffoldMessenger.of(context).sh
 
 String ago(DateTime d) {
   final s = DateTime.now().difference(d);
-  return s.inMinutes < 60 ? '${s.inMinutes}m ago' : s.inHours < 24 ? '${s.inHours}h ago' : '${s.inDays}d ago';
+  return s.inMinutes < 60
+      ? '${s.inMinutes}m ago'
+      : s.inHours < 24
+      ? '${s.inHours}h ago'
+      : '${s.inDays}d ago';
 }
 
 const _mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

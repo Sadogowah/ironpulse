@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../main.dart';
 import '../models.dart';
 import '../store.dart';
@@ -9,41 +10,81 @@ class RoutinesScreen extends StatelessWidget {
   const RoutinesScreen({super.key});
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: app,
-        builder: (context, _) => Screen(
-          'Routines',
-          ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 100), children: [
-            Row(children: [
-              Expanded(child: NeonButton('GENERATE PLAN', icon: Icons.auto_awesome, colors: cl, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlanGenerator())))),
+    listenable: app,
+    builder: (context, _) => Screen(
+      'Routines',
+      ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: NeonButton(
+                  'GENERATE PLAN',
+                  icon: Icons.auto_awesome,
+                  colors: cl,
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlanGenerator())),
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: NeonButton('NEW', icon: Icons.add_rounded, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoutineEditor(Routine(uid(), 'New Routine', [])))))),
-            ]),
-            const SizedBox(height: 16),
-            if (app.routines.isEmpty) Padding(padding: const EdgeInsets.all(30), child: Text('No routines yet — generate a plan or build your own.', textAlign: TextAlign.center, style: small)),
-            for (final (i, r) in app.routines.indexed)
-              SpringIn(i, Glass(
+              Expanded(
+                child: NeonButton(
+                  'NEW',
+                  icon: Icons.add_rounded,
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoutineEditor(Routine(uid(), 'New Routine', [])))),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (app.routines.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(30),
+              child: Text('No routines yet — generate a plan or build your own.', textAlign: TextAlign.center, style: small),
+            ),
+          for (final (i, r) in app.routines.indexed)
+            SpringIn(
+              i,
+              Glass(
                 glow: r == app.nextRoutine ? lime : purple,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Expanded(child: Text(r.name.toUpperCase(), style: bebas(26))),
-                    if (r == app.nextRoutine) Text('NEXT  ', style: bebas(16, lime)),
-                    IconButton(icon: const Icon(Icons.edit_rounded, size: 20), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoutineEditor(r)))),
-                    IconButton(icon: const Icon(Icons.delete_outline_rounded, size: 20, color: pink), onPressed: () {
-                      app.routines.remove(r);
-                      app.save();
-                    }),
-                  ]),
-                  for (final e in r.ex) Text('${e.sets} × ${e.reps}   ${app.ex(e.ex).name}', style: small),
-                  const SizedBox(height: 10),
-                  NeonButton('START', icon: Icons.play_arrow_rounded, onTap: () {
-                    if (app.active == null) app.startWorkout(r);
-                    openWorkout(context);
-                  }),
-                ]),
-              )),
-          ]),
-        ),
-      );
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: Text(r.name.toUpperCase(), style: bebas(26))),
+                        if (r == app.nextRoutine) Text('NEXT  ', style: bebas(16, lime)),
+                        IconButton(
+                          icon: const Icon(Icons.edit_rounded, size: 20),
+                          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoutineEditor(r))),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline_rounded, size: 20, color: pink),
+                          onPressed: () {
+                            app.routines.remove(r);
+                            app.save();
+                          },
+                        ),
+                      ],
+                    ),
+                    for (final e in r.ex) Text('${e.sets} × ${e.reps}   ${app.ex(e.ex).name}', style: small),
+                    const SizedBox(height: 10),
+                    NeonButton(
+                      'START',
+                      icon: Icons.play_arrow_rounded,
+                      onTap: () {
+                        if (app.active == null) app.startWorkout(r);
+                        openWorkout(context);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 class RoutineEditor extends StatefulWidget {
@@ -56,39 +97,71 @@ class RoutineEditor extends StatefulWidget {
 class _RoutineEditorState extends State<RoutineEditor> {
   late final r = Routine(widget.r.id, widget.r.name, [for (final e in widget.r.ex) RtEx(e.ex, e.sets, e.reps)]);
 
-  Widget _step(String l, int v, void Function(int) f) => Row(mainAxisSize: MainAxisSize.min, children: [
-        IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.remove_circle_outline, size: 20), onPressed: () => setState(() => f(-1))),
-        Text('$v $l', style: bebas(18)),
-        IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline, size: 20), onPressed: () => setState(() => f(1))),
-      ]);
+  Widget _step(String l, int v, void Function(int) f) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.remove_circle_outline, size: 20), onPressed: () => setState(() => f(-1))),
+      Text('$v $l', style: bebas(18)),
+      IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline, size: 20), onPressed: () => setState(() => f(1))),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) => Screen(
-        'Edit routine',
-        ListView(padding: const EdgeInsets.all(16), children: [
-          TextFormField(initialValue: r.name, style: bebas(28), onChanged: (v) => r.name = v, decoration: const InputDecoration(labelText: 'Name')),
-          const SizedBox(height: 16),
-          for (final e in r.ex)
-            Glass(
-              padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [Expanded(child: Text(app.ex(e.ex).name, style: const TextStyle(fontWeight: FontWeight.w700))), IconButton(icon: const Icon(Icons.close, size: 18), onPressed: () => setState(() => r.ex.remove(e)))]),
+    'Edit routine',
+    ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        TextFormField(
+          initialValue: r.name,
+          style: bebas(28),
+          onChanged: (v) => r.name = v,
+          decoration: const InputDecoration(labelText: 'Name'),
+        ),
+        const SizedBox(height: 16),
+        for (final e in r.ex)
+          Glass(
+            padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(app.ex(e.ex).name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    ),
+                    IconButton(icon: const Icon(Icons.close, size: 18), onPressed: () => setState(() => r.ex.remove(e))),
+                  ],
+                ),
                 Wrap(children: [_step('sets', e.sets, (d) => e.sets = (e.sets + d).clamp(1, 10)), _step('reps', e.reps, (d) => e.reps = (e.reps + d).clamp(1, 50))]),
-              ]),
+              ],
             ),
-          NeonButton('ADD EXERCISE', icon: Icons.add, colors: cl, expand: true, onTap: () async {
+          ),
+        NeonButton(
+          'ADD EXERCISE',
+          icon: Icons.add,
+          colors: cl,
+          expand: true,
+          onTap: () async {
             final id = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const LibraryScreen(pick: true)));
             if (id != null) setState(() => r.ex.add(RtEx(id, 3, 10)));
-          }),
-          const SizedBox(height: 12),
-          NeonButton('SAVE ROUTINE', icon: Icons.check_rounded, expand: true, onTap: () {
+          },
+        ),
+        const SizedBox(height: 12),
+        NeonButton(
+          'SAVE ROUTINE',
+          icon: Icons.check_rounded,
+          expand: true,
+          onTap: () {
             final i = app.routines.indexWhere((x) => x.id == r.id);
             i < 0 ? app.routines.add(r) : app.routines[i] = r;
             app.save();
             Navigator.pop(context);
-          }),
-        ]),
-      );
+          },
+        ),
+      ],
+    ),
+  );
 }
 
 class PlanGenerator extends StatefulWidget {
@@ -104,19 +177,29 @@ class _PlanGeneratorState extends State<PlanGenerator> {
 
   void _regen() => setState(() => plan = app.generatePlan(goal, days, equip));
 
-  Widget _chips(String label, List<String> opts, String v, void Function(String) f) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label.toUpperCase(), style: bebas(18, muted)),
-        Wrap(spacing: 8, children: [for (final o in opts) ChoiceChip(label: Text(o), selected: v == o, onSelected: (_) => f(o))]),
-        const SizedBox(height: 12),
-      ]);
+  Widget _chips(String label, List<String> opts, String v, void Function(String) f) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label.toUpperCase(), style: bebas(18, muted)),
+      Wrap(
+        spacing: 8,
+        children: [for (final o in opts) ChoiceChip(label: Text(o), selected: v == o, onSelected: (_) => f(o))],
+      ),
+      const SizedBox(height: 12),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) => Screen(
-        'Plan generator',
-        ListView(padding: const EdgeInsets.all(16), children: [
-          Glass(
-            glow: cyan,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    'Plan generator',
+    ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Glass(
+          glow: cyan,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               _chips('Goal', ['Strength', 'Muscle', 'Fat loss'], goal, (o) {
                 goal = o;
                 _regen();
@@ -126,28 +209,57 @@ class _PlanGeneratorState extends State<PlanGenerator> {
                 _regen();
               }),
               Text('DAYS PER WEEK: $days', style: bebas(18, muted)),
-              Slider(value: days.toDouble(), min: 2, max: 6, divisions: 4, activeColor: pink, onChanged: (v) {
-                days = v.round();
-                _regen();
-              }),
-              Text(days <= 3 ? 'Split: FULL BODY' : days == 4 ? 'Split: UPPER / LOWER' : 'Split: PUSH / PULL / LEGS', style: bebas(22, lime)),
-            ]),
+              Slider(
+                value: days.toDouble(),
+                min: 2,
+                max: 6,
+                divisions: 4,
+                activeColor: pink,
+                onChanged: (v) {
+                  days = v.round();
+                  _regen();
+                },
+              ),
+              Text(
+                days <= 3
+                    ? 'Split: FULL BODY'
+                    : days == 4
+                    ? 'Split: UPPER / LOWER'
+                    : 'Split: PUSH / PULL / LEGS',
+                style: bebas(22, lime),
+              ),
+            ],
           ),
-          for (final (i, r) in plan.indexed)
-            SpringIn(i, Glass(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('DAY ${i + 1} · ${r.name.toUpperCase()}', style: bebas(22, cyan)),
-                for (final e in r.ex) Text('${e.sets} × ${e.reps}   ${app.ex(e.ex).name}', style: small),
-              ]),
-            )),
-          NeonButton('SAVE PLAN', icon: Icons.check_rounded, expand: true, onTap: () async {
-            final replace = app.routines.isEmpty ||
+        ),
+        for (final (i, r) in plan.indexed)
+          SpringIn(
+            i,
+            Glass(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('DAY ${i + 1} · ${r.name.toUpperCase()}', style: bebas(22, cyan)),
+                  for (final e in r.ex) Text('${e.sets} × ${e.reps}   ${app.ex(e.ex).name}', style: small),
+                ],
+              ),
+            ),
+          ),
+        NeonButton(
+          'SAVE PLAN',
+          icon: Icons.check_rounded,
+          expand: true,
+          onTap: () async {
+            final replace =
+                app.routines.isEmpty ||
                 (await showDialog<bool>(
                       context: context,
-                      builder: (c) => AlertDialog(content: const Text('Replace your current routines with this plan?'), actions: [
-                        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Add to them')),
-                        TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Replace')),
-                      ]),
+                      builder: (c) => AlertDialog(
+                        content: const Text('Replace your current routines with this plan?'),
+                        actions: [
+                          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Add to them')),
+                          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Replace')),
+                        ],
+                      ),
                     ) ??
                     false);
             if (replace) {
@@ -158,7 +270,9 @@ class _PlanGeneratorState extends State<PlanGenerator> {
             }
             app.save();
             if (context.mounted) Navigator.pop(context);
-          }),
-        ]),
-      );
+          },
+        ),
+      ],
+    ),
+  );
 }
