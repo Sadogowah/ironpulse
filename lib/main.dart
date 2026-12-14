@@ -7,12 +7,15 @@ import 'screens/routines.dart';
 import 'screens/social.dart';
 import 'screens/stats.dart';
 import 'screens/workout.dart';
+import 'package:flutter_displaymode/flutter_displaymode.dart';
+
 import 'l10n.dart';
 import 'store.dart';
 import 'ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  FlutterDisplayMode.setHighRefreshRate().catchError((_) {}); // 90/120 Hz screens
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent, systemNavigationBarColor: bg));
   await app.init();
   runApp(const IronPulse());
@@ -21,7 +24,7 @@ Future<void> main() async {
 class IronPulse extends StatelessWidget {
   const IronPulse({super.key});
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: langNote, builder: (_, l, _) => MaterialApp(key: ValueKey(l), title: 'IRONPULSE', debugShowCheckedModeBanner: false, theme: buildTheme(), scrollBehavior: const NoGlow(), home: const Shell()));
+  Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: langNote, builder: (_, l, _) => MaterialApp(key: ValueKey(l), title: 'IRONPULSE', debugShowCheckedModeBanner: false, theme: buildTheme(), scrollBehavior: const NoGlow(), builder: (_, c) => NotificationListener<ScrollNotification>(onNotification: trackScroll, child: c!), home: const Shell()));
 }
 
 class Shell extends StatefulWidget {
@@ -88,14 +91,6 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const SweepGradient(colors: [purple, pink, cyan, lime, purple]),
-                boxShadow: [
-                  BoxShadow(
-                    color: pink.withValues(alpha: .4 + .3 * glow.value),
-                    blurRadius: 22 + 14 * glow.value,
-                    spreadRadius: 1,
-                  ),
-                  BoxShadow(color: cyan.withValues(alpha: .3 * glow.value), blurRadius: 30),
-                ],
               ),
               child: Container(
                 margin: const EdgeInsets.all(3),

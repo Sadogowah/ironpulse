@@ -58,6 +58,7 @@ class _Overview extends StatelessWidget {
     final total = app.workouts.fold(0.0, (a, w) => a + w.volume);
     var i = 0;
     return ListView(
+      cacheExtent: 1500,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 170),
       children: [
         SpringIn(
@@ -169,6 +170,7 @@ class _LiftsState extends State<_Lifts> {
     final id = ids.contains(sel) ? sel! : ids.first;
     final p = app.progress(id), sug = app.suggestion(id), b = app.bests(id);
     return ListView(
+      cacheExtent: 1500,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 170),
       children: [
         DropdownButtonFormField<String>(

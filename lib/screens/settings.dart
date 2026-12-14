@@ -91,6 +91,7 @@ class SettingsScreen extends StatelessWidget {
       return Screen(
         tr('Settings'),
         ListView(
+          cacheExtent: 1500,
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
           children: [
             group(tr('Profile'), [
@@ -224,7 +225,7 @@ class SettingsScreen extends StatelessWidget {
               ],
               const [pink, orange],
             ),
-            Center(child: Text(tr('IRONPULSE v1.3.1 · data stays on your device'), style: small)),
+            Center(child: Text(tr('IRONPULSE v1.3.2 · data stays on your device'), style: small)),
           ],
         ),
       );

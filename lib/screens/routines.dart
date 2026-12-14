@@ -16,6 +16,7 @@ class RoutinesScreen extends StatelessWidget {
     builder: (context, _) => Screen(
       tr('Routines'),
       ListView(
+        cacheExtent: 1500,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
         children: [
           NeonButton(tr('WEEK PLAN'), icon: Icons.calendar_month_rounded, colors: const [gold, orange], expand: true, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlannerScreen()))),

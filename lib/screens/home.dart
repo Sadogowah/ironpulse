@@ -58,6 +58,7 @@ class HomeTab extends StatelessWidget {
       final h = DateTime.now().hour;
       var i = 0;
       return ListView(
+        cacheExtent: 1500,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 170),
         children: [
           SpringIn(

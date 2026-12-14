@@ -62,18 +62,19 @@ class Glass extends StatelessWidget {
     final r = BorderRadius.circular(radius);
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      child: ClipRRect(
-        borderRadius: r,
-        child: RepaintBoundary(
+      child: RepaintBoundary(
           child: CustomPaint(
             foregroundPainter: _Border(radius, border ?? [glow.withValues(alpha: .8), Colors.white12, cyan.withValues(alpha: .4)]),
             child: Material(
               color: Colors.transparent,
+              borderRadius: r,
               child: InkWell(
                 onTap: onTap,
+                borderRadius: r,
                 child: Ink(
                   padding: padding,
                   decoration: BoxDecoration(
+                    borderRadius: r,
                     gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(panel, glow, .12)!.withValues(alpha: .92), panel.withValues(alpha: .86)]),
                   ),
                   child: child,
@@ -81,7 +82,6 @@ class Glass extends StatelessWidget {
               ),
             ),
           ),
-        ),
       ),
     );
   }
@@ -107,6 +107,15 @@ class _Border extends CustomPainter {
   bool shouldRepaint(_Border o) => o.c != c;
 }
 
+/// True while any list is scrolling: widgets built mid-scroll skip their intro animations.
+bool scrolling = false;
+
+bool trackScroll(ScrollNotification n) {
+  if (n is ScrollStartNotification) scrolling = true;
+  if (n is ScrollEndNotification) scrolling = false;
+  return false;
+}
+
 /// Animated dark background: drifting neon blobs + twinkling particles.
 class NeonBg extends StatefulWidget {
   final Widget child;
@@ -115,35 +124,27 @@ class NeonBg extends StatefulWidget {
   State<NeonBg> createState() => _NeonBgState();
 }
 
-class _NeonBgState extends State<NeonBg> with SingleTickerProviderStateMixin {
-  late final c = AnimationController(vsync: this, value: 0);
-  final ps = List.generate(18, (i) {
-    final r = Random(i);
-    return [r.nextDouble(), r.nextDouble(), 0.6 + r.nextDouble() * 1.8, 0.3 + r.nextDouble(), r.nextInt(4).toDouble()];
-  });
-  @override
-  void dispose() {
-    c.dispose();
-    super.dispose();
-  }
-
+class _NeonBgState extends State<NeonBg> {
   @override
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: [
       const Positioned.fill(
-        child: RepaintBoundary(child: CustomPaint(painter: _Blobs())),
-      ),
-      Positioned.fill(
-        child: RepaintBoundary(child: CustomPaint(painter: _Particles(c, ps))),
+        child: RepaintBoundary(child: CustomPaint(painter: _Blobs(), isComplex: true)),
       ),
       widget.child,
     ],
   );
 }
 
+final _ps = List.generate(18, (i) {
+  final r = Random(i);
+  return [r.nextDouble(), r.nextDouble(), 0.6 + r.nextDouble() * 1.8, 0.3 + r.nextDouble(), r.nextInt(4).toDouble()];
+});
+
 class _Blobs extends CustomPainter {
   const _Blobs();
+  static const cols = [purple, pink, cyan, lime];
   @override
   void paint(Canvas canvas, Size s) {
     canvas.drawRect(Offset.zero & s, Paint()..color = bg);
@@ -155,24 +156,8 @@ class _Blobs extends CustomPainter {
     blob(.15, .08, .85, purple);
     blob(.95, .45, .7, pink);
     blob(.05, .95, .8, cyan);
-  }
-
-  @override
-  bool shouldRepaint(_) => false;
-}
-
-class _Particles extends CustomPainter {
-  final Animation<double> a;
-  final List<List<double>> ps;
-  _Particles(this.a, this.ps) : super(repaint: a);
-  static const cols = [purple, pink, cyan, lime];
-  @override
-  void paint(Canvas canvas, Size s) {
-    final t = a.value * 2 * pi;
-    for (final p in ps) {
-      final y = (p[1] - a.value * p[3] * 2) % 1, x = p[0] + .02 * sin(t * 3 + p[1] * 9);
-      final tw = .35 + .35 * sin(t * 8 * p[3] + p[0] * 20);
-      canvas.drawCircle(Offset(x * s.width, y * s.height), p[2], Paint()..color = cols[p[4].toInt()].withValues(alpha: tw));
+    for (final p in _ps) {
+      canvas.drawCircle(Offset(p[0] * s.width, p[1] * s.height), p[2], Paint()..color = cols[p[4].toInt()].withValues(alpha: .35 + .35 * sin(p[0] * 20)));
     }
   }
 
@@ -194,7 +179,11 @@ class _SpringInState extends State<SpringIn> with SingleTickerProviderStateMixin
   @override
   void initState() {
     super.initState();
-    Future.delayed(Duration(milliseconds: 70 * widget.i), () => mounted ? c.forward() : null);
+    if (scrolling) {
+      c.value = 1;
+    } else {
+      Future.delayed(Duration(milliseconds: 70 * widget.i), () => mounted ? c.forward() : null);
+    }
   }
 
   @override
@@ -208,6 +197,7 @@ class _SpringInState extends State<SpringIn> with SingleTickerProviderStateMixin
     animation: c,
     child: widget.child,
     builder: (_, child) {
+      if (c.isCompleted) return child!;
       final v = Curves.elasticOut.transform(c.value);
       return Opacity(
         opacity: (c.value * 3).clamp(0, 1),
@@ -230,7 +220,7 @@ class Roll extends StatelessWidget {
   const Roll(this.value, this.style, {super.key, this.dec = 0, this.suffix = '', this.compact = false});
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: value),
+    tween: Tween(begin: scrolling ? value : 0, end: value),
     duration: const Duration(milliseconds: 1400),
     curve: Curves.easeOutCubic,
     builder: (_, v, _) => Text((compact ? fmtK(v) : v.toStringAsFixed(dec)) + suffix, style: style),
@@ -245,7 +235,7 @@ class Ring extends StatelessWidget {
   const Ring(this.progress, {super.key, this.size = 120, this.stroke = 12, this.colors = pp, this.child});
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: progress.clamp(0, 1)),
+    tween: Tween(begin: scrolling ? progress.clamp(0, 1) : 0, end: progress.clamp(0, 1)),
     duration: const Duration(milliseconds: 1500),
     curve: Curves.easeOutCubic,
     builder: (_, v, _) => CustomPaint(
@@ -312,11 +302,11 @@ class GradText extends StatelessWidget {
   final List<Color> colors;
   const GradText(this.text, this.style, {super.key, this.colors = pp});
   @override
-  Widget build(BuildContext context) => ShaderMask(
-    blendMode: BlendMode.srcIn,
-    shaderCallback: (r) => LinearGradient(colors: colors).createShader(r),
-    child: Text(text, style: style),
-  );
+  Widget build(BuildContext context) {
+    // Gradient via foreground shader: no saveLayer, so it stays cheap while scrolling.
+    final tp = TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr, maxLines: 1)..layout();
+    return Text(text, style: TextStyle(fontFamily: style.fontFamily, fontSize: style.fontSize, fontWeight: style.fontWeight, letterSpacing: style.letterSpacing, height: style.height, foreground: Paint()..shader = LinearGradient(colors: colors).createShader(Offset.zero & tp.size)));
+  }
 }
 
 class NeonButton extends StatelessWidget {
@@ -457,7 +447,7 @@ Widget bar(double v, {List<Color> colors = pp, double h = 8}) => LayoutBuilder(
     decoration: BoxDecoration(color: faint, borderRadius: BorderRadius.circular(h)),
     alignment: Alignment.centerLeft,
     child: TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: v.clamp(0, 1)),
+      tween: Tween(begin: scrolling ? v.clamp(0, 1) : 0, end: v.clamp(0, 1)),
       duration: const Duration(milliseconds: 1300),
       curve: Curves.easeOutCubic,
       builder: (_, x, _) => Container(
@@ -507,7 +497,7 @@ Widget areaChart(List<double> ys, {List<String>? labels, List<Color> colors = cl
   return SizedBox(
     height: h,
     child: TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
+      tween: Tween(begin: scrolling ? 1 : 0, end: 1),
       duration: const Duration(milliseconds: 1300),
       curve: Curves.easeOutCubic,
       builder: (_, t, _) => LineChart(
@@ -542,7 +532,7 @@ Widget areaChart(List<double> ys, {List<String>? labels, List<Color> colors = cl
 Widget barChart(List<double> ys, {List<String>? labels, List<Color> colors = pp, double h = 170}) => SizedBox(
   height: h,
   child: TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
+    tween: Tween(begin: scrolling ? 1 : 0, end: 1),
     duration: const Duration(milliseconds: 1200),
     curve: Curves.easeOutBack,
     builder: (_, t, _) => BarChart(
@@ -573,7 +563,7 @@ Widget barChart(List<double> ys, {List<String>? labels, List<Color> colors = pp,
 Widget radarChart(Map<String, double> v, {double h = 240}) => SizedBox(
   height: h,
   child: TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
+    tween: Tween(begin: scrolling ? 1 : 0, end: 1),
     duration: const Duration(milliseconds: 1400),
     curve: Curves.easeOutBack,
     builder: (_, t, _) => RadarChart(

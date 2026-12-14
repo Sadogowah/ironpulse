@@ -171,6 +171,7 @@ class _BoardState extends State<_Board> {
     final hi = max(1.0, rows.first.$3);
     String fmt(double v) => k == 'Streak' ? tr('{0} days', [v.round()]) : '${fmtK(app.disp(v))} ${app.unit}';
     return ListView(
+      cacheExtent: 1500,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 170),
       children: [
         Wrap(
@@ -240,6 +241,7 @@ class _Friends extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
+    cacheExtent: 1500,
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 170),
     children: [
       NeonButton(tr('ADD FRIEND'), icon: Icons.person_add_alt_1_rounded, expand: true, onTap: () => _add(context)),

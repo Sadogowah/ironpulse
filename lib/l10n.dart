@@ -563,7 +563,7 @@ Reset all data|Usuń wszystkie dane|Alle Daten löschen|Borrar todos los datos
 Delete all workouts, routines, measurements and photos?|Usunąć wszystkie treningi, plany, pomiary i zdjęcia?|Alle Trainings, Routinen, Maße und Fotos löschen?|¿Borrar todos los entrenos, rutinas, medidas y fotos?
 Cancel|Anuluj|Abbrechen|Cancelar
 Yes|Tak|Ja|Sí
-IRONPULSE v1.3.1 · data stays on your device|IRONPULSE v1.3.1 · dane zostają na telefonie|IRONPULSE v1.3.1 · Daten bleiben auf dem Gerät|IRONPULSE v1.3.1 · los datos se quedan en tu móvil
+IRONPULSE v1.3.2 · data stays on your device|IRONPULSE v1.3.2 · dane zostają na telefonie|IRONPULSE v1.3.2 · Daten bleiben auf dem Gerät|IRONPULSE v1.3.2 · los datos se quedan en tu móvil
 No workouts yet|Brak treningów|Noch keine Trainings|Aún no hay entrenos
 Delete workout?|Usunąć trening?|Training löschen?|¿Borrar entrenamiento?
 Delete|Usuń|Löschen|Borrar
