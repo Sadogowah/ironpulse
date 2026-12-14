@@ -79,10 +79,12 @@ class Workout {
 
 class RtEx {
   String ex;
-  int sets, reps;
-  RtEx(this.ex, this.sets, this.reps);
-  Map<String, dynamic> toJson() => {'ex': ex, 's': sets, 'r': reps};
-  factory RtEx.fromJson(Map j) => RtEx(j['ex'], j['s'], j['r']);
+  int sets, reps, fails;
+  double kg; // planned working weight (0 = take from history)
+  double? inc; // weekly increase in kg (null = auto: 5 lower body, 2.5 upper)
+  RtEx(this.ex, this.sets, this.reps, {this.kg = 0, this.inc, this.fails = 0});
+  Map<String, dynamic> toJson() => {'ex': ex, 's': sets, 'r': reps, 'kg': kg, 'inc': inc, 'f': fails};
+  factory RtEx.fromJson(Map j) => RtEx(j['ex'], j['s'], j['r'], kg: (j['kg'] as num?)?.toDouble() ?? 0, inc: (j['inc'] as num?)?.toDouble(), fails: j['f'] ?? 0);
 }
 
 class Routine {

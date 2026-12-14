@@ -7,6 +7,7 @@ import '../store.dart';
 import '../ui.dart';
 import 'body.dart';
 import 'history.dart';
+import 'planner.dart';
 import 'stats.dart';
 import 'library.dart';
 import 'profile.dart';
@@ -53,7 +54,7 @@ class HomeTab extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: app,
     builder: (context, _) {
-      final next = app.nextRoutine, tips = app.coachTips(), heatMap = app.weekHeat, sets = app.muscleSets(weekStart(DateTime.now()));
+      final tips = app.coachTips(), heatMap = app.weekHeat, sets = app.muscleSets(weekStart(DateTime.now()));
       final h = DateTime.now().hour;
       var i = 0;
       return ListView(
@@ -101,6 +102,13 @@ class HomeTab extends StatelessWidget {
           SpringIn(i++, Glass(onTap: () => push(context, const ProfileScreen()), child: const XpBar())),
           SpringIn(
             i++,
+            TodayCard(onStart: () {
+              if (app.active == null) app.startWorkout(app.today);
+              openWorkout(context);
+            }),
+          ),
+          SpringIn(
+            i++,
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -112,14 +120,14 @@ class HomeTab extends StatelessWidget {
                         Text(tr('THIS WEEK'), style: bebas(18, muted)),
                         const SizedBox(height: 10),
                         Ring(
-                          app.thisWeek / app.weeklyGoal,
+                          app.thisWeek / app.goal,
                           size: 116,
                           colors: cl,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Roll(app.thisWeek.toDouble(), bebas(42)),
-                              Text(tr('OF {0}', [app.weeklyGoal]), style: small),
+                              Text(tr('OF {0}', [app.goal]), style: small),
                             ],
                           ),
                         ),
@@ -134,21 +142,23 @@ class HomeTab extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(tr('NEXT UP'), style: bebas(18, muted)),
+                        Text(tr('PROGRAM'), style: bebas(18, muted)),
                         const SizedBox(height: 6),
-                        Text((next?.name ?? tr('Freestyle')).toUpperCase(), style: bebas(26), maxLines: 2),
+                        GradText(tr('WEEK {0}', [app.programWeek]), bebas(40)),
                         const SizedBox(height: 4),
-                        Text(next == null ? tr('Build your own session') : tr('{0} exercises · ~{1} min', [next.ex.length, next.ex.fold(0, (a, e) => a + e.sets) * 3]), style: small),
-                        const SizedBox(height: 14),
-                        NeonButton(
-                          app.active == null ? tr('START') : tr('RESUME'),
-                          icon: Icons.play_arrow_rounded,
-                          expand: true,
-                          onTap: () {
-                            if (app.active == null) next == null ? app.startWorkout() : app.startWorkout(next);
-                            openWorkout(context);
-                          },
+                        Text(
+                          app.deloadEvery == 0
+                              ? tr('No deload weeks')
+                              : app.isDeloadWeek
+                              ? tr('Deload week now')
+                              : tr('Deload in {0} weeks', [app.deloadEvery - app.programWeek % app.deloadEvery]),
+                          style: small,
                         ),
+                        const SizedBox(height: 14),
+                        NeonButton(tr('FREE WORKOUT'), icon: Icons.bolt_rounded, expand: true, colors: pp, onTap: () {
+                          if (app.active == null) app.startWorkout();
+                          openWorkout(context);
+                        }),
                       ],
                     ),
                   ),

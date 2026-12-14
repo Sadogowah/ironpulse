@@ -69,7 +69,9 @@ class AppState extends ChangeNotifier {
   Workout? active;
   String name = 'Athlete';
   bool lb = false, sound = true, haptics = true, health = false, watch = false, onboarded = false;
-  int restSec = 90, weeklyGoal = 4, rotation = 0;
+  int restSec = 90, weeklyGoal = 4, rotation = 0, deloadEvery = 0;
+  List<String?> week = List.filled(7, null); // routine id per weekday (Mon..Sun), null = rest
+  DateTime? programStart;
   late Map<String, Exercise> _ex;
 
   Future<void> init() async {
@@ -103,6 +105,9 @@ class AppState extends ChangeNotifier {
     onboarded = s['onboarded'] ?? false;
     restSec = s['rest'] ?? 90;
     weeklyGoal = s['goal'] ?? 4;
+    week = [for (var i = 0; i < 7; i++) (s['week'] as List?)?[i] as String?];
+    deloadEvery = s['deload'] ?? 0;
+    programStart = s['pstart'] == null ? null : DateTime.parse(s['pstart']);
     rotation = s['rot'] ?? 0;
   }
 
@@ -115,7 +120,7 @@ class AppState extends ChangeNotifier {
     'friends': friends.map((e) => e.toJson()).toList(),
     'react': myReactions,
     'active': active?.toJson(),
-    'settings': {'lang': lang, 'name': name, 'lb': lb, 'sound': sound, 'haptics': haptics, 'health': health, 'watch': watch, 'onboarded': onboarded, 'rest': restSec, 'goal': weeklyGoal, 'rot': rotation},
+    'settings': {'lang': lang, 'name': name, 'lb': lb, 'sound': sound, 'haptics': haptics, 'health': health, 'watch': watch, 'onboarded': onboarded, 'rest': restSec, 'goal': weeklyGoal, 'rot': rotation, 'week': week, 'deload': deloadEvery, 'pstart': programStart?.toIso8601String()},
   };
 
   /// Persist + notify listeners.
@@ -394,8 +399,10 @@ class AppState extends ChangeNotifier {
 
   // ---------- workouts ----------
   Workout startWorkout([Routine? r]) {
-    active = Workout(uid(), r?.name ?? 'Workout', DateTime.now(), [
-      for (final e in r?.ex ?? <RtEx>[]) WEx(e.ex, [for (var i = 0; i < e.sets; i++) WSet(reps: e.reps)]),
+    final dl = isDeloadWeek;
+    active = Workout(uid(), r?.name ?? tr('Workout'), DateTime.now(), [
+      for (final e in r?.ex ?? <RtEx>[])
+        WEx(e.ex, [for (var i = 0; i < (dl ? (e.sets / 2).ceil() : e.sets); i++) WSet(kg: dl ? roundKg(planned(e) * .6) : planned(e), reps: e.reps)]),
     ], routine: r?.id);
     save();
     return active!;
@@ -418,7 +425,11 @@ class AppState extends ChangeNotifier {
     }
     w.ex.removeWhere((e) => e.sets.isEmpty);
     workouts.add(w);
-    if (w.routine != null) rotation++;
+    if (w.routine != null) {
+      rotation++;
+      final r = routines.where((x) => x.id == w.routine).firstOrNull;
+      if (r != null && !isDeloadWeek) progressRoutine(r, w);
+    }
     active = null;
     save();
     return w;
@@ -429,7 +440,67 @@ class AppState extends ChangeNotifier {
     save();
   }
 
-  Routine? get nextRoutine => routines.isEmpty ? null : routines[rotation % routines.length];
+  // ---------- planning & auto progression ----------
+  double roundKg(double kg) => lb ? (kg * 2.20462 / 5).round() * 5 / 2.20462 : (kg / 2.5).round() * 2.5;
+  double incOf(RtEx e) => e.inc ?? (ex(e.ex).lower ? 5 : 2.5);
+
+  /// Weight to load for a routine exercise: its planned weight, else last time's top working set.
+  double planned(RtEx e) => e.kg > 0 ? e.kg : (previous(e.ex)?.fold<double>(0, (a, s) => max(a, s.kg)) ?? 0);
+
+  /// After a routine session: hit all target reps → add the weekly increment (bodyweight: +1 rep);
+  /// missed → keep weight; missed twice in a row → back off 10%.
+  void progressRoutine(Routine r, Workout w) {
+    for (final e in r.ex) {
+      final done = [for (final x in w.ex) if (x.ex == e.ex) ...x.work];
+      if (done.isEmpty) continue;
+      final top = done.fold(0.0, (a, s) => max(a, s.kg));
+      final hit = done.where((s) => s.kg >= top - .01).every((s) => s.reps >= e.reps);
+      if (top <= 0) {
+        if (hit) e.reps = min(e.reps + 1, 30);
+        continue;
+      }
+      if (hit) {
+        e
+          ..kg = top + incOf(e)
+          ..fails = 0;
+      } else if (++e.fails >= 2) {
+        e
+          ..kg = roundKg(top * .9)
+          ..fails = 0;
+      } else {
+        e.kg = top;
+      }
+    }
+  }
+
+  bool get hasPlan => week.any((x) => x != null && routines.any((r) => r.id == x));
+  Routine? routineFor(int weekday) => routines.where((r) => r.id == week[weekday - 1]).firstOrNull;
+  Routine? get today => routineFor(DateTime.now().weekday);
+  bool doneOn(DateTime d) => workouts.any((w) => day(w.start) == day(d));
+  int get plannedDays => week.where((x) => x != null && routines.any((r) => r.id == x)).length;
+  int get goal => hasPlan ? plannedDays : weeklyGoal;
+  int get programWeek => programStart == null ? 1 : DateTime.now().difference(weekStart(programStart!)).inDays ~/ 7 + 1;
+  bool get isDeloadWeek => deloadEvery > 0 && programWeek % deloadEvery == 0;
+
+  /// Next planned workout from today on (or rotation when there's no week plan).
+  Routine? get nextRoutine {
+    if (!hasPlan) return routines.isEmpty ? null : routines[rotation % routines.length];
+    final now = DateTime.now();
+    for (var i = 0; i < 7; i++) {
+      final d = now.add(Duration(days: i)), r = routineFor(d.weekday);
+      if (r != null && !(i == 0 && doneOn(d))) return r;
+    }
+    return null;
+  }
+
+  void assignPlan(List<Routine> plan) {
+    const days = {1: [0], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5], 7: [0, 1, 2, 3, 4, 5, 6]};
+    week = List.filled(7, null);
+    for (final (i, d) in days[plan.length.clamp(1, 7)]!.indexed) {
+      week[d] = plan[i].id;
+    }
+    programStart = DateTime.now();
+  }
 
   // ---------- plan generator ----------
   List<Routine> generatePlan(String goal, int days, String equip) {
@@ -583,8 +654,8 @@ class AppState extends ChangeNotifier {
     try {
       await HomeWidget.saveWidgetData<String>('streak', '$streak');
       await HomeWidget.saveWidgetData<String>('next', nextRoutine?.name ?? 'Empty workout');
-      await HomeWidget.saveWidgetData<String>('week', '$thisWeek/$weeklyGoal');
-      await HomeWidget.saveWidgetData<String>('pct', '${(thisWeek / weeklyGoal * 100).clamp(0, 100).round()}');
+      await HomeWidget.saveWidgetData<String>('week', '$thisWeek/$goal');
+      await HomeWidget.saveWidgetData<String>('pct', '${(thisWeek / goal * 100).clamp(0, 100).round()}');
       await HomeWidget.updateWidget(androidName: 'IronPulseWidget');
     } catch (_) {}
   }
@@ -593,6 +664,7 @@ class AppState extends ChangeNotifier {
   void seedDemo() {
     final r = Random(42), now = DateTime.now();
     routines = generatePlan('Muscle', 4, 'Full gym');
+    assignPlan(routines);
     final lifts = {
       'Upper': [('barbell-bench-press', 70.0), ('barbell-bent-over-row', 60.0), ('dumbbell-overhead-press', 20.0), ('pull-up', 0.0), ('dumbbell-biceps-curl', 12.0), ('cable-triceps-pushdown', 25.0)],
       'Lower': [('barbell-back-squat', 90.0), ('barbell-romanian-deadlift', 80.0), ('machine-leg-press', 140.0), ('machine-lying-leg-curl', 40.0), ('machine-standing-calf-raise', 60.0)],

@@ -303,6 +303,42 @@ BODY & PHOTOS|CIAŁO I ZDJĘCIA|KÖRPER & FOTOS|CUERPO Y FOTOS
 PLAN GENERATOR|GENERATOR PLANU|PLAN-GENERATOR|GENERADOR DE PLAN
 HISTORY|HISTORIA|VERLAUF|HISTORIAL
 Log more sessions to see a chart|Zapisz więcej treningów, by zobaczyć wykres|Logge mehr Einheiten für ein Diagramm|Registra más sesiones para ver un gráfico
+Monday|Poniedziałek|Montag|Lunes
+Tuesday|Wtorek|Dienstag|Martes
+Wednesday|Środa|Mittwoch|Miércoles
+Thursday|Czwartek|Donnerstag|Jueves
+Friday|Piątek|Freitag|Viernes
+Saturday|Sobota|Samstag|Sábado
+Sunday|Niedziela|Sonntag|Domingo
+NEW WORKOUT FOR THIS DAY|NOWY TRENING NA TEN DZIEŃ|NEUES TRAINING FÜR DIESEN TAG|NUEVO ENTRENO PARA ESTE DÍA
+REST DAY|DZIEŃ ODPOCZYNKU|RUHETAG|DÍA DE DESCANSO
+Week plan|Plan tygodnia|Wochenplan|Plan semanal
+WEEK PLAN|PLAN TYGODNIA|WOCHENPLAN|PLAN SEMANAL
+PROGRAM WEEK {0}|TYDZIEŃ PROGRAMU {0}|PROGRAMMWOCHE {0}|SEMANA {0} DEL PROGRAMA
+DELOAD|ROZTRENOWANIE|DELOAD|DESCARGA
+Deload week every|Tydzień roztrenowania co|Deload-Woche alle|Semana de descarga cada
+Off|Wył.|Aus|No
+{0} weeks|{0} tyg.|{0} Wochen|{0} semanas
+Weights go up automatically each time you hit all reps. Miss twice → 10% back-off. Deload weeks use 60% weight and half the sets.|Ciężary rosną automatycznie, gdy zrobisz wszystkie powtórzenia. Dwa razy nie wyjdzie → 10% mniej. W tygodniu roztrenowania 60% ciężaru i połowa serii.|Gewichte steigen automatisch, wenn du alle Wdh. schaffst. Zweimal verfehlt → 10 % runter. Deload-Wochen: 60 % Gewicht, halbe Sätze.|El peso sube solo cuando completas todas las reps. Si fallas dos veces → 10 % menos. En descarga: 60 % del peso y la mitad de series.
+{0} exercises · {1} sets|{0} ćwiczeń · {1} serii|{0} Übungen · {1} Sätze|{0} ejercicios · {1} series
+Planned sets per muscle|Zaplanowane serie na mięsień|Geplante Sätze pro Muskel|Series planificadas por músculo
+Orange = under 8 sets/week. Aim for 10–20 for growth.|Pomarańczowy = mniej niż 8 serii/tydz. Na wzrost celuj w 10–20.|Orange = unter 8 Sätze/Woche. Für Wachstum 10–20 anpeilen.|Naranja = menos de 8 series/semana. Para crecer apunta a 10–20.
+No week plan yet. Pick a workout for each day and IRONPULSE fills in your weights.|Brak planu tygodnia. Wybierz trening na każdy dzień, a IRONPULSE uzupełni ciężary.|Noch kein Wochenplan. Wähle ein Training pro Tag und IRONPULSE trägt deine Gewichte ein.|Aún no hay plan semanal. Elige un entreno por día e IRONPULSE rellena tus pesos.
+PLAN MY WEEK|ZAPLANUJ TYDZIEŃ|WOCHE PLANEN|PLANIFICAR SEMANA
+DONE FOR TODAY|NA DZIŚ GOTOWE|FÜR HEUTE ERLEDIGT|HECHO POR HOY
+Great work. Eat, hydrate, sleep.|Świetna robota. Jedz, pij, śpij.|Starke Arbeit. Essen, trinken, schlafen.|Buen trabajo. Come, hidrátate, duerme.
+Recover: light walk, stretching, 8h sleep.|Regeneracja: spacer, rozciąganie, 8 h snu.|Erholung: Spaziergang, Dehnen, 8 h Schlaf.|Recupera: paseo suave, estiramientos, 8 h de sueño.
+DELOAD WEEK: 60% weight, half the sets|TYDZIEŃ ROZTRENOWANIA: 60% ciężaru, połowa serii|DELOAD-WOCHE: 60 % Gewicht, halbe Sätze|SEMANA DE DESCARGA: 60 % del peso, mitad de series
+TODAY|DZIŚ|HEUTE|HOY
+PROGRAM|PROGRAM|PROGRAMM|PROGRAMA
+WEEK {0}|TYDZIEŃ {0}|WOCHE {0}|SEMANA {0}
+No deload weeks|Bez roztrenowania|Keine Deload-Wochen|Sin semanas de descarga
+Deload week now|Teraz roztrenowanie|Jetzt Deload-Woche|Ahora semana de descarga
+Deload in {0} weeks|Roztrenowanie za {0} tyg.|Deload in {0} Wochen|Descarga en {0} semanas
+FREE WORKOUT|WOLNY TRENING|FREIES TRAINING|ENTRENO LIBRE
+Weight|Ciężar|Gewicht|Peso
+auto|auto|auto|auto
++/week|+/tydz.|+/Woche|+/semana
 Training days|Dni treningowe|Trainingstage|Días de entrenamiento
 Tap a muscle · swipe to rotate|Dotknij mięśnia · przesuń, by obrócić|Muskel antippen · wischen zum Drehen|Toca un músculo · desliza para girar
 FRONT|PRZÓD|VORNE|FRENTE
@@ -507,7 +543,7 @@ Reset all data|Usuń wszystkie dane|Alle Daten löschen|Borrar todos los datos
 Delete all workouts, routines, measurements and photos?|Usunąć wszystkie treningi, plany, pomiary i zdjęcia?|Alle Trainings, Routinen, Maße und Fotos löschen?|¿Borrar todos los entrenos, rutinas, medidas y fotos?
 Cancel|Anuluj|Abbrechen|Cancelar
 Yes|Tak|Ja|Sí
-IRONPULSE v1.1 · data stays on your device|IRONPULSE v1.1 · dane zostają na telefonie|IRONPULSE v1.1 · Daten bleiben auf dem Gerät|IRONPULSE v1.1 · los datos se quedan en tu móvil
+IRONPULSE v1.2 · data stays on your device|IRONPULSE v1.1 · dane zostają na telefonie|IRONPULSE v1.1 · Daten bleiben auf dem Gerät|IRONPULSE v1.1 · los datos se quedan en tu móvil
 No workouts yet|Brak treningów|Noch keine Trainings|Aún no hay entrenos
 Delete workout?|Usunąć trening?|Training löschen?|¿Borrar entrenamiento?
 Delete|Usuń|Löschen|Borrar

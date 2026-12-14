@@ -6,6 +6,7 @@ import '../l10n.dart';
 import '../store.dart';
 import '../ui.dart';
 import 'library.dart';
+import 'planner.dart';
 
 class RoutinesScreen extends StatelessWidget {
   const RoutinesScreen({super.key});
@@ -17,6 +18,8 @@ class RoutinesScreen extends StatelessWidget {
       ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
         children: [
+          NeonButton(tr('WEEK PLAN'), icon: Icons.calendar_month_rounded, colors: const [gold, orange], expand: true, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlannerScreen()))),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
@@ -90,13 +93,14 @@ class RoutinesScreen extends StatelessWidget {
 
 class RoutineEditor extends StatefulWidget {
   final Routine r;
-  const RoutineEditor(this.r, {super.key});
+  final void Function(Routine)? onSaved;
+  const RoutineEditor(this.r, {super.key, this.onSaved});
   @override
   State<RoutineEditor> createState() => _RoutineEditorState();
 }
 
 class _RoutineEditorState extends State<RoutineEditor> {
-  late final r = Routine(widget.r.id, widget.r.name, [for (final e in widget.r.ex) RtEx(e.ex, e.sets, e.reps)]);
+  late final r = Routine(widget.r.id, widget.r.name, [for (final e in widget.r.ex) RtEx(e.ex, e.sets, e.reps, kg: e.kg, inc: e.inc, fails: e.fails)]);
 
   Widget _step(String l, int v, void Function(int) f) => Row(
     mainAxisSize: MainAxisSize.min,
@@ -134,7 +138,35 @@ class _RoutineEditorState extends State<RoutineEditor> {
                     IconButton(icon: const Icon(Icons.close, size: 18), onPressed: () => setState(() => r.ex.remove(e))),
                   ],
                 ),
-                Wrap(children: [_step('sets', e.sets, (d) => e.sets = (e.sets + d).clamp(1, 10)), _step('reps', e.reps, (d) => e.reps = (e.reps + d).clamp(1, 50))]),
+                Wrap(children: [_step(tr('sets'), e.sets, (d) => e.sets = (e.sets + d).clamp(1, 10)), _step(tr('reps'), e.reps, (d) => e.reps = (e.reps + d).clamp(1, 50))]),
+                Padding(
+                  padding: const EdgeInsets.only(right: 10, bottom: 4),
+                  child: Row(children: [
+                    SizedBox(
+                      width: 110,
+                      child: TextFormField(
+                        initialValue: app.planned(e) > 0 ? app.num(app.disp(app.planned(e))) : '',
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        style: bebas(20),
+                        decoration: InputDecoration(labelText: tr('Weight'), suffixText: app.unit, hintText: tr('auto')),
+                        onChanged: (v) => e.kg = app.fromDisp(double.tryParse(v.replaceAll(',', '.')) ?? 0),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Wrap(spacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                        Text(tr('+/week'), style: small),
+                        for (final inc in app.lb ? [0.0, 2.5, 5.0, 10.0] : [0.0, 1.25, 2.5, 5.0])
+                          ChoiceChip(
+                            visualDensity: VisualDensity.compact,
+                            label: Text(app.num(inc)),
+                            selected: (app.disp(app.incOf(e)) - inc).abs() < .1,
+                            onSelected: (_) => setState(() => e.inc = app.fromDisp(inc)),
+                          ),
+                      ]),
+                    ),
+                  ]),
+                ),
               ],
             ),
           ),
@@ -156,6 +188,7 @@ class _RoutineEditorState extends State<RoutineEditor> {
           onTap: () {
             final i = app.routines.indexWhere((x) => x.id == r.id);
             i < 0 ? app.routines.add(r) : app.routines[i] = r;
+            widget.onSaved?.call(r);
             app.save();
             Navigator.pop(context);
           },
@@ -266,8 +299,10 @@ class _PlanGeneratorState extends State<PlanGenerator> {
             if (replace) {
               app.routines = plan;
               app.rotation = 0;
+              app.assignPlan(plan);
             } else {
               app.routines.addAll(plan);
+              if (!app.hasPlan) app.assignPlan(plan);
             }
             app.save();
             if (context.mounted) Navigator.pop(context);
