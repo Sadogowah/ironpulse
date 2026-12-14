@@ -30,7 +30,13 @@ class BodyMap extends StatefulWidget {
 
 class _BodyMapState extends State<BodyMap> with TickerProviderStateMixin {
   late final flip = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
-  late final pulse = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat(reverse: true);
+  late final pulse = AnimationController(vsync: this, duration: const Duration(seconds: 2));
+  @override
+  void initState() {
+    super.initState();
+    if (widget.primary.isNotEmpty) pulse.repeat(reverse: true);
+  }
+
   double tilt = 0;
   Muscle? sel;
 

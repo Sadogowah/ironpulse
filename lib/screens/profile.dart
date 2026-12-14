@@ -22,7 +22,7 @@ class ProfileTab extends StatelessWidget {
         builder: (context, _) {
           final lvl = app.level.$1, ri = ranks.indexOf(app.rank), ach = app.achievements;
           var i = 0;
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 120), children: [
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 170), children: [
             Row(children: [GradText('PROFILE', bebas(40)), const Spacer(), IconButton(icon: const Icon(Icons.settings_rounded), onPressed: () => push(context, const SettingsScreen()))]),
             SpringIn(i++, Glass(
               glow: rankColors[ri].last,

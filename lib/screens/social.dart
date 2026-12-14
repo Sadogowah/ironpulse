@@ -32,7 +32,7 @@ class _Feed extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = app.feed;
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 170),
       itemCount: items.length,
       itemBuilder: (_, i) {
         final f = items[i], mine = app.myReactions[f.id], me = f.who == app.name;
@@ -94,7 +94,7 @@ class _BoardState extends State<_Board> {
     final rows = [('You', '😎', app.myStats[k]!), for (final f in app.friends) (f.name, f.emoji, app.friendStats(f)[k]!)]..sort((a, b) => b.$3.compareTo(a.$3));
     final hi = max(1.0, rows.first.$3);
     String fmt(double v) => k == 'Streak' ? '${v.round()} days' : '${fmtK(app.disp(v))} ${app.unit}';
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 120), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 170), children: [
       Wrap(spacing: 6, children: [for (final m in app.myStats.keys) ChoiceChip(label: Text(m), selected: k == m, onSelected: (_) => setState(() => k = m))]),
       const SizedBox(height: 12),
       for (final (i, r) in rows.indexed)
@@ -144,7 +144,7 @@ class _Friends extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 120), children: [
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 170), children: [
         NeonButton('ADD FRIEND', icon: Icons.person_add_alt_1_rounded, expand: true, onTap: () => _add(context)),
         const SizedBox(height: 8),
         Text('Friends are simulated on-device until a sync server is connected.', style: small.copyWith(fontSize: 11), textAlign: TextAlign.center),

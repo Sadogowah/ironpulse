@@ -36,7 +36,7 @@ class _Overview extends StatelessWidget {
     final radar = {for (final g in muscleGroups.entries) g.key: g.value.fold(0.0, (a, m) => a + month[m]!)};
     final total = app.workouts.fold(0.0, (a, w) => a + w.volume);
     var i = 0;
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 120), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 170), children: [
       SpringIn(i++, Glass(
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
           Stat('Workouts', app.workouts.length.toDouble()),
@@ -86,7 +86,7 @@ class _LiftsState extends State<_Lifts> {
     if (ids.isEmpty) return Center(child: Text('Finish a workout to track lifts', style: small));
     final id = ids.contains(sel) ? sel! : ids.first;
     final p = app.progress(id), sug = app.suggestion(id), b = app.bests(id);
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 120), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 170), children: [
       DropdownButtonFormField<String>(
         initialValue: id,
         isExpanded: true,
@@ -139,7 +139,7 @@ class _PRBoard extends StatelessWidget {
     final ids = app.performed();
     if (ids.isEmpty) return Center(child: Text('Your PRs will show up here', style: small));
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 170),
       itemCount: ids.length,
       itemBuilder: (_, i) => SpringIn(
         i,

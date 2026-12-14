@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'dart:ui';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -9,6 +8,14 @@ const pp = [purple, pink], cl = [cyan, lime], fire = [gold, orange, pink];
 
 TextStyle bebas(double size, [Color color = Colors.white]) => TextStyle(fontFamily: 'Bebas', fontSize: size, color: color, height: 1, letterSpacing: 1);
 const small = TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w600);
+
+class NoGlow extends ScrollBehavior {
+  const NoGlow();
+  @override
+  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) => child;
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) => const ClampingScrollPhysics();
+}
 
 ThemeData buildTheme() => ThemeData(
       useMaterial3: true,
@@ -48,11 +55,10 @@ class Glass extends StatelessWidget {
     final r = BorderRadius.circular(radius);
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(borderRadius: r, boxShadow: [BoxShadow(color: glow.withValues(alpha: .22), blurRadius: 28, spreadRadius: -6)]),
+      decoration: BoxDecoration(borderRadius: r, boxShadow: [BoxShadow(color: glow.withValues(alpha: .16), blurRadius: 14, spreadRadius: -4)]),
       child: ClipRRect(
         borderRadius: r,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: RepaintBoundary(
           child: CustomPaint(
             foregroundPainter: _Border(radius, border ?? [glow.withValues(alpha: .8), Colors.white12, cyan.withValues(alpha: .4)]),
             child: Material(
@@ -61,7 +67,7 @@ class Glass extends StatelessWidget {
                 onTap: onTap,
                 child: Ink(
                   padding: padding,
-                  decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white.withValues(alpha: .09), Colors.white.withValues(alpha: .02)])),
+                  decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(panel, glow, .12)!.withValues(alpha: .92), panel.withValues(alpha: .86)])),
                   child: child,
                 ),
               ),
@@ -100,8 +106,8 @@ class NeonBg extends StatefulWidget {
 }
 
 class _NeonBgState extends State<NeonBg> with SingleTickerProviderStateMixin {
-  late final c = AnimationController(vsync: this, duration: const Duration(seconds: 30))..repeat();
-  final ps = List.generate(42, (i) {
+  late final c = AnimationController(vsync: this, duration: const Duration(seconds: 40))..repeat();
+  final ps = List.generate(18, (i) {
     final r = Random(i);
     return [r.nextDouble(), r.nextDouble(), 0.6 + r.nextDouble() * 1.8, 0.3 + r.nextDouble(), r.nextInt(4).toDouble()];
   });
@@ -113,9 +119,26 @@ class _NeonBgState extends State<NeonBg> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
+        const Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _Blobs()))),
         Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _Particles(c, ps)))),
         widget.child,
       ]);
+}
+
+class _Blobs extends CustomPainter {
+  const _Blobs();
+  @override
+  void paint(Canvas canvas, Size s) {
+    canvas.drawRect(Offset.zero & s, Paint()..color = bg);
+    void blob(double x, double y, double r, Color c) => canvas.drawCircle(Offset(x * s.width, y * s.height), r * s.width,
+        Paint()..shader = RadialGradient(colors: [c.withValues(alpha: .28), c.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: Offset(x * s.width, y * s.height), radius: r * s.width)));
+    blob(.15, .08, .85, purple);
+    blob(.95, .45, .7, pink);
+    blob(.05, .95, .8, cyan);
+  }
+
+  @override
+  bool shouldRepaint(_) => false;
 }
 
 class _Particles extends CustomPainter {
@@ -126,19 +149,12 @@ class _Particles extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final t = a.value * 2 * pi;
-    canvas.drawRect(Offset.zero & s, Paint()..color = bg);
-    void blob(double x, double y, double r, Color c) => canvas.drawCircle(Offset(x * s.width, y * s.height), r * s.width,
-        Paint()..shader = RadialGradient(colors: [c.withValues(alpha: .28), c.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: Offset(x * s.width, y * s.height), radius: r * s.width)));
-    blob(.15 + .08 * sin(t), .08 + .04 * cos(t), .85, purple);
-    blob(.95 + .06 * cos(t * 2), .45 + .05 * sin(t), .7, pink);
-    blob(.05 + .05 * sin(t * 3), .95, .8, cyan);
     for (final p in ps) {
       final y = (p[1] - a.value * p[3] * 2) % 1, x = p[0] + .02 * sin(t * 3 + p[1] * 9);
       final tw = .35 + .35 * sin(t * 8 * p[3] + p[0] * 20);
       canvas.drawCircle(Offset(x * s.width, y * s.height), p[2],
           Paint()
-            ..color = cols[p[4].toInt()].withValues(alpha: tw)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2));
+            ..color = cols[p[4].toInt()].withValues(alpha: tw));
     }
   }
 
@@ -500,7 +516,6 @@ class CalendarHeat extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(3),
                       color: future ? Colors.transparent : v == 0 ? faint : heat(.25 + .75 * v / hi).withValues(alpha: t),
-                      boxShadow: [if (v > 0) BoxShadow(color: heat(.25 + .75 * v / hi).withValues(alpha: .5 * t), blurRadius: 6)],
                     ),
                   ),
                 );

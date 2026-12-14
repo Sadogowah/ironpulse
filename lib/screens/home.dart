@@ -45,7 +45,7 @@ class HomeTab extends StatelessWidget {
           final next = app.nextRoutine, tips = app.coachTips(), heatMap = app.weekHeat, sets = app.muscleSets(weekStart(DateTime.now()));
           final h = DateTime.now().hour;
           var i = 0;
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 120), children: [
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 170), children: [
             SpringIn(i++, Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
