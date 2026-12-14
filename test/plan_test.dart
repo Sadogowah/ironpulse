@@ -58,4 +58,31 @@ void main() {
     expect(app.week, before);
     expect(RtEx.fromJson(app.routines.first.ex.first.toJson()).kg, app.routines.first.ex.first.kg);
   });
+
+  test('custom increase, defaults and warm-ups', () {
+    final r = app.routines.first, e = r.ex.first
+      ..kg = 50
+      ..inc = 1.25
+      ..fails = 0;
+    var w = app.startWorkout(r);
+    for (final x in w.ex) {
+      for (final s in x.sets) {
+        s.done = true;
+        if (s.kg == 0) s.kg = 20;
+      }
+    }
+    app.finish();
+    expect(e.kg, 51.25);
+    e.inc = null;
+    app.incUpper = 1;
+    app.incLower = 3;
+    expect(app.incOf(e), app.ex(e.ex).lower ? 3 : 1);
+    w = app.startWorkout(r);
+    app.addWarmups(w.ex.first);
+    expect(w.ex.first.sets.take(3).every((s) => s.t == 'W'), true);
+    app.discard();
+    final j = app.toJson();
+    app.restore(j);
+    expect(app.incUpper, 1);
+  });
 }

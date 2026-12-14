@@ -70,6 +70,7 @@ class AppState extends ChangeNotifier {
   String name = 'Athlete';
   bool lb = false, sound = true, haptics = true, health = false, watch = false, onboarded = false;
   int restSec = 90, weeklyGoal = 4, rotation = 0, deloadEvery = 0;
+  double incUpper = 2.5, incLower = 5; // default increase per successful workout (kg)
   List<String?> week = List.filled(7, null); // routine id per weekday (Mon..Sun), null = rest
   DateTime? programStart;
   late Map<String, Exercise> _ex;
@@ -107,6 +108,8 @@ class AppState extends ChangeNotifier {
     weeklyGoal = s['goal'] ?? 4;
     week = [for (var i = 0; i < 7; i++) (s['week'] as List?)?[i] as String?];
     deloadEvery = s['deload'] ?? 0;
+    incUpper = (s['incU'] ?? 2.5).toDouble();
+    incLower = (s['incL'] ?? 5).toDouble();
     programStart = s['pstart'] == null ? null : DateTime.parse(s['pstart']);
     rotation = s['rot'] ?? 0;
   }
@@ -120,7 +123,7 @@ class AppState extends ChangeNotifier {
     'friends': friends.map((e) => e.toJson()).toList(),
     'react': myReactions,
     'active': active?.toJson(),
-    'settings': {'lang': lang, 'name': name, 'lb': lb, 'sound': sound, 'haptics': haptics, 'health': health, 'watch': watch, 'onboarded': onboarded, 'rest': restSec, 'goal': weeklyGoal, 'rot': rotation, 'week': week, 'deload': deloadEvery, 'pstart': programStart?.toIso8601String()},
+    'settings': {'lang': lang, 'name': name, 'lb': lb, 'sound': sound, 'haptics': haptics, 'health': health, 'watch': watch, 'onboarded': onboarded, 'rest': restSec, 'goal': weeklyGoal, 'rot': rotation, 'week': week, 'deload': deloadEvery, 'incU': incUpper, 'incL': incLower, 'pstart': programStart?.toIso8601String()},
   };
 
   /// Persist + notify listeners.
@@ -442,7 +445,26 @@ class AppState extends ChangeNotifier {
 
   // ---------- planning & auto progression ----------
   double roundKg(double kg) => lb ? (kg * 2.20462 / 5).round() * 5 / 2.20462 : (kg / 2.5).round() * 2.5;
-  double incOf(RtEx e) => e.inc ?? (ex(e.ex).lower ? 5 : 2.5);
+  double defaultInc(RtEx e) => ex(e.ex).lower ? incLower : incUpper;
+  double incOf(RtEx e) => e.inc ?? defaultInc(e);
+
+  /// The routine entry behind an exercise in a workout started from a routine.
+  RtEx? rtExFor(Workout w, String exId) => routines.where((r) => r.id == w.routine).firstOrNull?.ex.where((e) => e.ex == exId).firstOrNull;
+
+  /// Warm-up ramp (40/60/80%) before the first working set.
+  void addWarmups(WEx e) {
+    final top = e.sets.where((s) => s.working).fold(0.0, (a, s) => max(a, s.kg));
+    if (top < 30) return;
+    e.sets.removeWhere((s) => s.t == 'W' && !s.done);
+    e.sets.insertAll(0, [for (final (p, r) in [(.4, 8), (.6, 5), (.8, 3)]) WSet(kg: max(20, roundKg(top * p)), reps: r, t: 'W')]);
+    save();
+  }
+
+  void restore(Map j) {
+    load(j);
+    _rebuildEx();
+    save();
+  }
 
   /// Weight to load for a routine exercise: its planned weight, else last time's top working set.
   double planned(RtEx e) => e.kg > 0 ? e.kg : (previous(e.ex)?.fold<double>(0, (a, s) => max(a, s.kg)) ?? 0);

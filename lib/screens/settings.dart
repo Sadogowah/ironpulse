@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
@@ -21,6 +23,25 @@ class SettingsScreen extends StatelessWidget {
         subject: 'IRONPULSE export',
       ),
     );
+  }
+
+  Future<void> _backup(BuildContext context) async {
+    final f = File('${(await getTemporaryDirectory()).path}/ironpulse_backup_${DateTime.now().toIso8601String().substring(0, 10)}.json');
+    await f.writeAsString(jsonEncode(app.toJson()));
+    await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'application/json')], subject: 'IRONPULSE backup'));
+  }
+
+  Future<void> _restore(BuildContext context) async {
+    final files = await FilePicker.pickFiles();
+    if (files.isEmpty) return;
+    try {
+      final j = jsonDecode(utf8.decode(await files.first.readAsBytes())) as Map;
+      if (!j.containsKey('workouts') || !context.mounted || !await _confirm(context, tr('Replace everything with this backup?'))) return;
+      app.restore(j);
+      if (context.mounted) toast(context, tr('Backup restored ✓'));
+    } catch (_) {
+      if (context.mounted) toast(context, tr('That file is not an IRONPULSE backup'));
+    }
   }
 
   Future<bool> _confirm(BuildContext context, String msg) async =>
@@ -102,6 +123,29 @@ class SettingsScreen extends StatelessWidget {
                   },
                 ),
               ),
+              for (final (lbl, lower) in [(tr('Increase per workout · upper body'), false), (tr('Increase per workout · legs'), true)])
+                ListTile(
+                  title: Text(lbl),
+                  subtitle: Text(tr('Default for every exercise. Change per exercise in routines.'), style: small),
+                  trailing: SizedBox(
+                    width: 90,
+                    child: TextFormField(
+                      key: ValueKey('$lower${app.lb}'),
+                      initialValue: app.num(app.disp(lower ? app.incLower : app.incUpper)),
+                      textAlign: TextAlign.center,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      style: bebas(22, lime),
+                      decoration: InputDecoration(prefixText: '+', suffixText: app.unit),
+                      onChanged: (v) {
+                        final d = double.tryParse(v.replaceAll(',', '.'));
+                        if (d == null) return;
+                        final kg = app.fromDisp(d.clamp(0, 50).toDouble());
+                        lower ? app.incLower = kg : app.incUpper = kg;
+                        app.save();
+                      },
+                    ),
+                  ),
+                ),
               ListTile(
                 title: Text(tr('Units')),
                 trailing: SegmentedButton<bool>(
@@ -146,6 +190,8 @@ class SettingsScreen extends StatelessWidget {
             group(
               tr('Data'),
               [
+                ListTile(leading: const Icon(Icons.backup_rounded, color: lime), title: Text(tr('Back up all data')), subtitle: Text(tr('Save a backup file (Drive, email…) to restore after reinstalling'), style: small), onTap: () => _backup(context)),
+                ListTile(leading: const Icon(Icons.restore_rounded, color: lime), title: Text(tr('Restore backup')), onTap: () => _restore(context)),
                 ListTile(
                   leading: const Icon(Icons.file_download_rounded, color: cyan),
                   title: Text(tr('Export CSV')),
@@ -172,7 +218,7 @@ class SettingsScreen extends StatelessWidget {
               ],
               const [pink, orange],
             ),
-            Center(child: Text(tr('IRONPULSE v1.2 · data stays on your device'), style: small)),
+            Center(child: Text(tr('IRONPULSE v1.3 · data stays on your device'), style: small)),
           ],
         ),
       );

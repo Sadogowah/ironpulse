@@ -253,3 +253,39 @@ class TodayCard extends StatelessWidget {
     );
   }
 }
+
+/// Lets the user type any increase (per successful workout) for a routine exercise; empty = default.
+Future<void> editInc(BuildContext context, RtEx e) async {
+  final c = TextEditingController(text: e.inc == null ? '' : app.num(app.disp(e.inc!)));
+  final r = await showDialog<String>(
+    context: context,
+    builder: (d) => AlertDialog(
+      title: Text(tr('INCREASE PER WORKOUT'), style: bebas(28)),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(app.ex(e.ex).name, style: small),
+        const SizedBox(height: 12),
+        TextField(
+          controller: c,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          style: bebas(30),
+          decoration: InputDecoration(prefixText: '+ ', suffixText: app.unit, hintText: tr('Default: {0}', [app.num(app.disp(app.defaultInc(e)))])),
+        ),
+        const SizedBox(height: 8),
+        Wrap(spacing: 6, children: [
+          for (final v in app.lb ? [1.0, 2.5, 5.0, 10.0] : [0.5, 1.0, 1.25, 2.5, 5.0]) ActionChip(label: Text('+${app.num(v)}'), onPressed: () => c.text = app.num(v)),
+        ]),
+        const SizedBox(height: 8),
+        Text(tr('Added every time you hit all target reps. Leave empty to use the default.'), style: small.copyWith(fontSize: 11)),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(d, ''), child: Text(tr('Use default'))),
+        TextButton(onPressed: () => Navigator.pop(d, c.text), child: Text(tr('Save'))),
+      ],
+    ),
+  );
+  if (r == null) return;
+  final v = double.tryParse(r.replaceAll(',', '.'));
+  e.inc = v == null ? null : app.fromDisp(v.clamp(0, 50).toDouble());
+  app.save();
+}

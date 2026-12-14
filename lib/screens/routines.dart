@@ -154,16 +154,14 @@ class _RoutineEditorState extends State<RoutineEditor> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Wrap(spacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                        Text(tr('+/week'), style: small),
-                        for (final inc in app.lb ? [0.0, 2.5, 5.0, 10.0] : [0.0, 1.25, 2.5, 5.0])
-                          ChoiceChip(
-                            visualDensity: VisualDensity.compact,
-                            label: Text(app.num(inc)),
-                            selected: (app.disp(app.incOf(e)) - inc).abs() < .1,
-                            onSelected: (_) => setState(() => e.inc = app.fromDisp(inc)),
-                          ),
-                      ]),
+                      child: ActionChip(
+                        avatar: const Icon(Icons.trending_up_rounded, size: 16, color: lime),
+                        label: Text('+${app.num(app.disp(app.incOf(e)))} ${app.unit} ${tr('per workout')}', overflow: TextOverflow.ellipsis),
+                        onPressed: () async {
+                          await editInc(context, e);
+                          setState(() {});
+                        },
+                      ),
                     ),
                   ]),
                 ),

@@ -11,12 +11,14 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:vibration/vibration.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../models.dart';
 import '../l10n.dart';
 import '../store.dart';
 import '../ui.dart';
 import 'library.dart';
+import 'planner.dart';
 
 String clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 
@@ -39,6 +41,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
+    WakelockPlus.enable().catchError((_) {});
     tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() {
@@ -49,6 +52,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
 
   @override
   void dispose() {
+    WakelockPlus.disable().catchError((_) {});
     tick.cancel();
     confetti.dispose();
     flash.dispose();
@@ -188,7 +192,15 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                         ),
                         const SizedBox(height: 12),
                         TextButton(
-                          onPressed: () {
+                          onPressed: () async {
+                            final ok = await showDialog<bool>(
+                              context: context,
+                              builder: (c) => AlertDialog(content: Text(tr('Discard this workout?')), actions: [
+                                TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Keep going'))),
+                                TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Discard'), style: const TextStyle(color: pink))),
+                              ]),
+                            );
+                            if (ok != true || !context.mounted) return;
                             app.discard();
                             Navigator.pop(context);
                           },
@@ -332,7 +344,9 @@ class _ExCard extends StatelessWidget {
                 onPressed: () => showPlates(context, e.sets.fold(0.0, (a, s) => max(a, s.kg))),
               ),
               PopupMenuButton<String>(
-                onSelected: (v) {
+                onSelected: (v) async {
+                  if (v == 'inc') await editInc(context, app.rtExFor(w, e.ex)!);
+                  if (v == 'wu') app.addWarmups(e);
                   if (v == 'ss') e.ss = !e.ss;
                   if (v == 'rm') w.ex.remove(e);
                   if (v == 'up' && idx > 0) w.ex.insert(idx - 1, w.ex.removeAt(idx));
@@ -340,6 +354,8 @@ class _ExCard extends StatelessWidget {
                   refresh();
                 },
                 itemBuilder: (_) => [
+                  if (app.rtExFor(w, e.ex) != null) PopupMenuItem(value: 'inc', child: Text(tr('Weight increase…'))),
+                  PopupMenuItem(value: 'wu', child: Text(tr('Add warm-up sets'))),
                   if (idx < w.ex.length - 1) PopupMenuItem(value: 'ss', child: Text(e.ss ? tr('Unlink superset') : tr('Superset with next'))),
                   if (idx > 0) PopupMenuItem(value: 'up', child: Text(tr('Move up'))),
                   PopupMenuItem(value: 'rm', child: Text(tr('Remove exercise'))),
@@ -347,7 +363,28 @@ class _ExCard extends StatelessWidget {
               ),
             ],
           ),
-          if (sug != null)
+          if (app.rtExFor(w, e.ex) case final rt?)
+            InkWell(
+              onTap: () async {
+                await editInc(context, rt);
+                refresh();
+              },
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(children: [
+                  const Icon(Icons.auto_graph_rounded, color: lime, size: 18),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      app.isDeloadWeek ? tr('Deload week: no increase this time') : tr('Hit {0}×{1} → +{2} next time', [rt.sets, rt.reps, app.w(app.incOf(rt))]),
+                      style: const TextStyle(color: lime, fontSize: 12.5, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  const Icon(Icons.edit_rounded, color: lime, size: 14),
+                ]),
+              ),
+            )
+          else if (sug != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Row(

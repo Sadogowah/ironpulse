@@ -339,6 +339,24 @@ FREE WORKOUT|WOLNY TRENING|FREIES TRAINING|ENTRENO LIBRE
 Weight|Ciężar|Gewicht|Peso
 auto|auto|auto|auto
 +/week|+/tydz.|+/Woche|+/semana
+INCREASE PER WORKOUT|PRZYROST NA TRENING|STEIGERUNG PRO TRAINING|AUMENTO POR ENTRENO
+per workout|na trening|pro Training|por entreno
+Default: {0}|Domyślnie: {0}|Standard: {0}|Por defecto: {0}
+Added every time you hit all target reps. Leave empty to use the default.|Dodawane za każdym razem, gdy zrobisz wszystkie powtórzenia. Zostaw puste, by użyć domyślnego.|Wird jedes Mal addiert, wenn du alle Ziel-Wdh. schaffst. Leer lassen für Standard.|Se suma cada vez que completas todas las reps. Déjalo vacío para usar el valor por defecto.
+Use default|Użyj domyślnego|Standard verwenden|Usar por defecto
+Weight increase…|Przyrost ciężaru…|Gewichtssteigerung…|Aumento de peso…
+Add warm-up sets|Dodaj serie rozgrzewkowe|Aufwärmsätze hinzufügen|Añadir series de calentamiento
+Deload week: no increase this time|Roztrenowanie: tym razem bez przyrostu|Deload-Woche: diesmal keine Steigerung|Semana de descarga: sin aumento esta vez
+Hit {0}×{1} → +{2} next time|Zrób {0}×{1} → następnym razem +{2}|Schaffe {0}×{1} → nächstes Mal +{2}|Haz {0}×{1} → la próxima vez +{2}
+Increase per workout · upper body|Przyrost na trening · góra ciała|Steigerung pro Training · Oberkörper|Aumento por entreno · tren superior
+Increase per workout · legs|Przyrost na trening · nogi|Steigerung pro Training · Beine|Aumento por entreno · piernas
+Default for every exercise. Change per exercise in routines.|Domyślnie dla każdego ćwiczenia. Zmień dla ćwiczenia w planach.|Standard für jede Übung. Pro Übung in Routinen änderbar.|Por defecto para cada ejercicio. Cámbialo por ejercicio en las rutinas.
+Back up all data|Kopia zapasowa danych|Alle Daten sichern|Copia de seguridad
+Save a backup file (Drive, email…) to restore after reinstalling|Zapisz plik kopii (Dysk, e-mail…), by przywrócić po reinstalacji|Sicherungsdatei speichern (Drive, E-Mail…), um nach Neuinstallation wiederherzustellen|Guarda un archivo (Drive, email…) para restaurar tras reinstalar
+Restore backup|Przywróć kopię|Sicherung wiederherstellen|Restaurar copia
+Replace everything with this backup?|Zastąpić wszystko tą kopią?|Alles durch diese Sicherung ersetzen?|¿Reemplazar todo con esta copia?
+Backup restored ✓|Kopia przywrócona ✓|Sicherung wiederhergestellt ✓|Copia restaurada ✓
+That file is not an IRONPULSE backup|To nie jest kopia IRONPULSE|Das ist keine IRONPULSE-Sicherung|Ese archivo no es una copia de IRONPULSE
 Training days|Dni treningowe|Trainingstage|Días de entrenamiento
 Tap a muscle · swipe to rotate|Dotknij mięśnia · przesuń, by obrócić|Muskel antippen · wischen zum Drehen|Toca un músculo · desliza para girar
 FRONT|PRZÓD|VORNE|FRENTE
@@ -543,7 +561,7 @@ Reset all data|Usuń wszystkie dane|Alle Daten löschen|Borrar todos los datos
 Delete all workouts, routines, measurements and photos?|Usunąć wszystkie treningi, plany, pomiary i zdjęcia?|Alle Trainings, Routinen, Maße und Fotos löschen?|¿Borrar todos los entrenos, rutinas, medidas y fotos?
 Cancel|Anuluj|Abbrechen|Cancelar
 Yes|Tak|Ja|Sí
-IRONPULSE v1.2 · data stays on your device|IRONPULSE v1.1 · dane zostają na telefonie|IRONPULSE v1.1 · Daten bleiben auf dem Gerät|IRONPULSE v1.1 · los datos se quedan en tu móvil
+IRONPULSE v1.3 · data stays on your device|IRONPULSE v1.1 · dane zostają na telefonie|IRONPULSE v1.1 · Daten bleiben auf dem Gerät|IRONPULSE v1.1 · los datos se quedan en tu móvil
 No workouts yet|Brak treningów|Noch keine Trainings|Aún no hay entrenos
 Delete workout?|Usunąć trening?|Training löschen?|¿Borrar entrenamiento?
 Delete|Usuń|Löschen|Borrar
