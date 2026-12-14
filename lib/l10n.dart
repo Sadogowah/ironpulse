@@ -432,6 +432,8 @@ New Routine|Nowy plan|Neue Routine|Nueva rutina
 No routines yet — generate a plan or build your own.|Brak planów — wygeneruj plan lub zbuduj własny.|Noch keine Routinen — erstelle einen Plan oder bau deine eigene.|Aún no hay rutinas — genera un plan o crea la tuya.
 Edit routine|Edytuj plan|Routine bearbeiten|Editar rutina
 sets|serie|Sätze|series
+{0} sets|{0} serii|{0} Sätze|{0} series
+1 set|1 seria|1 Satz|1 serie
 reps|powt.|Wdh.|reps
 SAVE ROUTINE|ZAPISZ PLAN|ROUTINE SPEICHERN|GUARDAR RUTINA
 Plan generator|Generator planu|Plan-Generator|Generador de plan
@@ -561,7 +563,7 @@ Reset all data|Usuń wszystkie dane|Alle Daten löschen|Borrar todos los datos
 Delete all workouts, routines, measurements and photos?|Usunąć wszystkie treningi, plany, pomiary i zdjęcia?|Alle Trainings, Routinen, Maße und Fotos löschen?|¿Borrar todos los entrenos, rutinas, medidas y fotos?
 Cancel|Anuluj|Abbrechen|Cancelar
 Yes|Tak|Ja|Sí
-IRONPULSE v1.3 · data stays on your device|IRONPULSE v1.1 · dane zostają na telefonie|IRONPULSE v1.1 · Daten bleiben auf dem Gerät|IRONPULSE v1.1 · los datos se quedan en tu móvil
+IRONPULSE v1.3.1 · data stays on your device|IRONPULSE v1.3.1 · dane zostają na telefonie|IRONPULSE v1.3.1 · Daten bleiben auf dem Gerät|IRONPULSE v1.3.1 · los datos se quedan en tu móvil
 No workouts yet|Brak treningów|Noch keine Trainings|Aún no hay entrenos
 Delete workout?|Usunąć trening?|Training löschen?|¿Borrar entrenamiento?
 Delete|Usuń|Löschen|Borrar

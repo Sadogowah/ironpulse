@@ -68,7 +68,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
   void _complete(WEx e, WSet s) {
     setState(() {
       s.done = !s.done;
-      if (!s.done) return;
+      if (!s.done) {
+        if (s.pr) w.prs--;
+        s.pr = false;
+        return;
+      }
       final prev = app.previous(e.ex), i = e.sets.indexOf(s);
       final p = prev == null || prev.isEmpty ? null : prev[min(i, prev.length - 1)];
       if (s.reps == 0 && p != null) s.reps = p.reps;
@@ -78,6 +82,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
       final prs = app.checkPR(e.ex, s);
       if (prs.isNotEmpty) {
         w.prs++;
+        s.pr = true;
         _celebrate('${app.ex(e.ex).name}\n${prs.map(tr).join(' · ')}');
       }
       final idx = w.ex.indexOf(e);
@@ -165,7 +170,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                               children: [
                                 Text(w.name.toUpperCase(), style: bebas(26), overflow: TextOverflow.ellipsis),
                                 Text(
-                                  '${clock(w.duration.inSeconds)} · ${app.w(w.ex.fold(0.0, (a, e) => a + e.work.fold(0.0, (b, s) => b + s.vol)))} · ${w.ex.fold(0, (a, e) => a + e.work.length)} ${tr('sets')}',
+                                  '${clock(w.duration.inSeconds)} · ${app.w(w.ex.fold(0.0, (a, e) => a + e.work.fold(0.0, (b, s) => b + s.vol)))} · ${setsLabel(w.ex.fold(0, (a, e) => a + e.work.length))}',
                                   style: small,
                                 ),
                               ],
@@ -748,3 +753,5 @@ class ShareCard extends StatelessWidget {
     ),
   );
 }
+
+String setsLabel(int n) => n == 1 ? tr('1 set') : tr('{0} sets', [n]);

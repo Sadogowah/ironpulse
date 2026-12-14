@@ -86,9 +86,9 @@ class _BodyMapState extends State<BodyMap> with TickerProviderStateMixin {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           gradient: back == b ? const LinearGradient(colors: pp) : null,
-          color: faint,
+          border: back == b ? null : Border.all(color: Colors.white24),
         ),
-        child: Text(t, style: bebas(16)),
+        child: Text(t, style: bebas(16, back == b ? Colors.white : muted)),
       ),
     ),
   );

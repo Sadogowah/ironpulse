@@ -246,6 +246,7 @@ class _LiftsState extends State<_Lifts> {
 }
 
 Widget _bestGrid(Map<String, Best> b) => GridView.count(
+  padding: EdgeInsets.zero,
   crossAxisCount: 2,
   shrinkWrap: true,
   physics: const NeverScrollableScrollPhysics(),

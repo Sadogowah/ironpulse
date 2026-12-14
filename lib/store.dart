@@ -427,6 +427,7 @@ class AppState extends ChangeNotifier {
       e.sets.removeWhere((s) => !s.done);
     }
     w.ex.removeWhere((e) => e.sets.isEmpty);
+    w.prs = w.ex.fold(0, (a, e) => a + e.sets.where((s) => s.pr).length);
     workouts.add(w);
     if (w.routine != null) {
       rotation++;

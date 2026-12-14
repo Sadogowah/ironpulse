@@ -127,15 +127,19 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   title: Text(lbl),
                   subtitle: Text(tr('Default for every exercise. Change per exercise in routines.'), style: small),
-                  trailing: SizedBox(
-                    width: 90,
-                    child: TextFormField(
+                  trailing: Container(
+                    width: 96,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .06), borderRadius: BorderRadius.circular(12)),
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Text('+', style: bebas(22, lime)),
+                      IntrinsicWidth(child: TextFormField(
                       key: ValueKey('$lower${app.lb}'),
                       initialValue: app.num(app.disp(lower ? app.incLower : app.incUpper)),
                       textAlign: TextAlign.center,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       style: bebas(22, lime),
-                      decoration: InputDecoration(prefixText: '+', suffixText: app.unit),
+                      decoration: const InputDecoration(isDense: true, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, contentPadding: EdgeInsets.symmetric(vertical: 8)),
                       onChanged: (v) {
                         final d = double.tryParse(v.replaceAll(',', '.'));
                         if (d == null) return;
@@ -143,7 +147,9 @@ class SettingsScreen extends StatelessWidget {
                         lower ? app.incLower = kg : app.incUpper = kg;
                         app.save();
                       },
-                    ),
+                    )),
+                      Text(' ${app.unit.toUpperCase()}', style: bebas(18, muted)),
+                    ]),
                   ),
                 ),
               ListTile(
@@ -218,7 +224,7 @@ class SettingsScreen extends StatelessWidget {
               ],
               const [pink, orange],
             ),
-            Center(child: Text(tr('IRONPULSE v1.3 · data stays on your device'), style: small)),
+            Center(child: Text(tr('IRONPULSE v1.3.1 · data stays on your device'), style: small)),
           ],
         ),
       );

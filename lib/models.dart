@@ -37,9 +37,9 @@ class WSet {
   int reps;
   double? rpe;
   String t;
-  bool done;
+  bool done, pr;
   int rev = 0; // UI-only: bump to refresh text fields
-  WSet({this.kg = 0, this.reps = 0, this.rpe, this.t = 'N', this.done = false});
+  WSet({this.kg = 0, this.reps = 0, this.rpe, this.t = 'N', this.done = false, this.pr = false});
   bool get working => t != 'W';
   double get vol => kg * reps;
   double get e1rm => reps <= 0
@@ -47,8 +47,8 @@ class WSet {
       : reps == 1
       ? kg
       : kg * (1 + reps / 30);
-  Map<String, dynamic> toJson() => {'kg': kg, 'r': reps, 'rpe': rpe, 't': t, 'd': done};
-  factory WSet.fromJson(Map j) => WSet(kg: (j['kg'] as num).toDouble(), reps: j['r'], rpe: (j['rpe'] as num?)?.toDouble(), t: j['t'], done: j['d']);
+  Map<String, dynamic> toJson() => {'kg': kg, 'r': reps, 'rpe': rpe, 't': t, 'd': done, if (pr) 'pr': true};
+  factory WSet.fromJson(Map j) => WSet(kg: (j['kg'] as num).toDouble(), reps: j['r'], rpe: (j['rpe'] as num?)?.toDouble(), t: j['t'], done: j['d'], pr: j['pr'] ?? false);
 }
 
 class WEx {

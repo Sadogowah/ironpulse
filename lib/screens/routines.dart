@@ -156,7 +156,7 @@ class _RoutineEditorState extends State<RoutineEditor> {
                     Expanded(
                       child: ActionChip(
                         avatar: const Icon(Icons.trending_up_rounded, size: 16, color: lime),
-                        label: Text('+${app.num(app.disp(app.incOf(e)))} ${app.unit} ${tr('per workout')}', overflow: TextOverflow.ellipsis),
+                        label: Text('+${app.num(app.disp(app.incOf(e)))} ${app.unit}', overflow: TextOverflow.ellipsis),
                         onPressed: () async {
                           await editInc(context, e);
                           setState(() {});

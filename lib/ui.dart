@@ -34,8 +34,8 @@ ThemeData buildTheme() => ThemeData(
   ),
   bottomSheetTheme: const BottomSheetThemeData(backgroundColor: Color(0xFF12121B), showDragHandle: true),
   dialogTheme: const DialogThemeData(backgroundColor: Color(0xFF16161F)),
-  chipTheme: ChipThemeData(backgroundColor: Colors.white.withValues(alpha: .05), selectedColor: pink.withValues(alpha: .3), side: BorderSide.none, shape: const StadiumBorder()),
-  tabBarTheme: TabBarThemeData(indicatorColor: pink, labelColor: Colors.white, unselectedLabelColor: muted, labelStyle: bebas(20), dividerColor: Colors.transparent),
+  chipTheme: ChipThemeData(backgroundColor: Colors.white.withValues(alpha: .05), selectedColor: pink.withValues(alpha: .35), checkmarkColor: Colors.white, labelStyle: const TextStyle(fontFamily: 'Inter', color: Colors.white, fontWeight: FontWeight.w600), side: BorderSide.none, shape: const StadiumBorder()),
+  tabBarTheme: TabBarThemeData(indicatorColor: pink, labelColor: Colors.white, unselectedLabelColor: muted, labelStyle: bebas(20), unselectedLabelStyle: bebas(18), labelPadding: const EdgeInsets.symmetric(horizontal: 4), indicatorSize: TabBarIndicatorSize.label, dividerColor: Colors.transparent),
 );
 
 /// 0..1 → cold grey → cyan → lime → gold → orange → pink
@@ -484,7 +484,7 @@ FlTitlesData _titles(List<String>? labels) => FlTitlesData(
       interval: 1,
       getTitlesWidget: (v, m) {
         final i = v.toInt();
-        if (labels == null || i < 0 || i >= labels.length || v != i || (labels.length > 8 && i % (labels.length ~/ 6) != 0)) return const SizedBox();
+        if (labels == null || i < 0 || i >= labels.length || v != i || i % ((labels.length + 5) ~/ 6) != 0) return const SizedBox();
         return Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text(labels[i], style: small.copyWith(fontSize: 9)),

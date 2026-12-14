@@ -211,6 +211,7 @@ class HomeTab extends StatelessWidget {
           SpringIn(
             i++,
             GridView.count(
+  padding: EdgeInsets.zero,
               crossAxisCount: 2,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),

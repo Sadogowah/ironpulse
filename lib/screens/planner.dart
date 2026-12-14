@@ -168,6 +168,16 @@ class PlannerScreen extends StatelessWidget {
       );
 }
 
+/// Weekday (1-7) when [r] is next planned, from today on.
+int nextDay(Routine r) {
+  final now = DateTime.now();
+  for (var i = 0; i < 7; i++) {
+    final d = now.add(Duration(days: i));
+    if (app.routineFor(d.weekday)?.id == r.id && !(i == 0 && app.doneOn(d))) return d.weekday;
+  }
+  return now.weekday;
+}
+
 /// Home "Today" card: today's planned workout with prefilled weights, rest day info, and a week strip.
 class TodayCard extends StatelessWidget {
   final VoidCallback onStart;
@@ -190,7 +200,7 @@ class TodayCard extends StatelessWidget {
         Text(done ? tr('Great work. Eat, hydrate, sleep.') : tr('Recover: light walk, stretching, 8h sleep.'), style: small),
         if (next != null) ...[
           const SizedBox(height: 8),
-          Text('${tr('NEXT')}: ${next.name.toUpperCase()} · ${dayShort(app.week.indexOf(next.id) + 1)}', style: bebas(18, muted)),
+          Text('${tr('NEXT')}: ${next.name.toUpperCase()} · ${dayShort(nextDay(next))}', style: bebas(18, muted)),
         ],
       ]);
     } else {

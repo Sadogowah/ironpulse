@@ -139,6 +139,7 @@ class ProfileTab extends StatelessWidget {
                     trailing: Text('${ach.where((a) => a.done).length}/${ach.length}', style: bebas(20, gold)),
                   ),
                   GridView.count(
+  padding: EdgeInsets.zero,
                     crossAxisCount: 3,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
